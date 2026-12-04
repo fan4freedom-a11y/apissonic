@@ -156,6 +156,29 @@
   .mic{background:#7f1d1d;border-color:#b91c1c;color:#fff}
   .mic.live{background:#dc2626;animation:blink 1s infinite}
   @keyframes blink{50%{opacity:.65}}
+  .mstrip{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;font-size:.72rem;margin:.35rem 0 .6rem}
+  .mstrip .ms{padding:.16rem .5rem;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:#0d1526;cursor:help}
+  .mstrip .ms.done{color:#86efac;border-color:#166534}
+  .mstrip .ms.cur{color:#1a1300;background:var(--honey);border-color:var(--honey);font-weight:700}
+  .mstrip .msa{color:#475569}
+  .cboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+  @media(max-width:760px){.cboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .ccol{background:#0d1526;border:1px solid var(--line);border-radius:10px;padding:.45rem;min-height:92px}
+  .ccol h5{margin:0 0 .35rem;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+  .citem{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.35rem .45rem;margin-bottom:.35rem;font-size:.74rem;display:flex;flex-direction:column;gap:.25rem}
+  .citem.a{border-left:3px solid var(--bad)} .citem.d{border-left:3px solid var(--warn)} .citem.v{border-left:3px solid var(--info)} .citem.c{opacity:.75}
+  .skrow{display:grid;grid-template-columns:9.5rem 1fr 2.6rem 6.4rem;gap:.4rem;align-items:center;font-size:.78rem;margin:.28rem 0}
+  .skrow .pill{justify-content:center;text-align:center}
+  @media(max-width:480px){.skrow{grid-template-columns:7.6rem 1fr 2.4rem 5.6rem;font-size:.72rem}}
+  .pibig{font:700 2.2rem "JetBrains Mono",monospace;color:var(--honey2);min-width:4.2rem;text-align:center}
+  .dxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.45rem}
+  .dxs{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:.5rem;color:var(--ink);font-size:.8rem;min-height:64px}
+  .dxs:hover:not(:disabled){border-color:#4b6aa0}
+  .dxs.on{border-color:var(--info);background:#0b2236}
+  .dxs.star{box-shadow:0 0 0 2px var(--honey) inset}
+  .choice.bad{border-color:var(--bad);opacity:.6}
+  .choice.good{border-color:var(--ok);background:#052e16}
+  .choice:disabled{cursor:default}
   .prio{display:flex;gap:.5rem;align-items:flex-start;font-size:.78rem;background:#111a2e;border:1px solid var(--line);border-radius:10px;padding:.45rem .5rem}
   .prio .ic{flex:none;width:20px;text-align:center}
   .prio .tx{flex:1;line-height:1.35}
@@ -233,6 +256,7 @@
       <div class="stat" title="Cumulative Growing Degree Days (Single-Sine, base 50°F). Drives every bloom."><span><span class="term" data-term="gdd">Sine-50 GDD</span></span><b id="hdrGdd">0.0</b></div>
       <div class="stat" title="Living colonies / 15 and the average hive weight"><span>Fleet alive · avg</span><b id="hdrFleet">15/15</b></div>
       <div class="stat hide-sm" title="Bottled jars plus unbottled bulk honey"><span>Honey inventory</span><b id="hdrHoney">0 jars</b></div>
+      <div class="stat" title="Precision Index: how well you work the Monitor → Diagnose → Act → Verify method (0–100)"><span><span class="term" data-term="precision">Precision Index</span></span><b id="hdrPrec">—</b></div>
       <div class="stat" title="Apiary cash reserve"><span>Cash</span><b id="hdrCash">$0</b></div>
     </div>
     <div class="hgroup">
@@ -253,6 +277,10 @@
   <section class="tab" id="tab-apiary" role="tabpanel">
     <div class="tabhead" data-head="tab-apiary"></div>
     <div id="apiaryNext" class="card mb-3" style="border-color:var(--honey);background:linear-gradient(90deg,#2a1f02,#111a2e)"></div>
+    <div class="grid gap-3 lg:grid-cols-5 mb-3">
+      <div class="card lg:col-span-3" id="caseBoard"></div>
+      <div class="card lg:col-span-2" id="precisionPanel"></div>
+    </div>
     <div class="grid gap-3 lg:grid-cols-5">
       <div class="card lg:col-span-3">
         <h3>🗺️ Yard Map <span class="sub">— click a hive to select it</span></h3>
@@ -580,6 +608,12 @@ const GLOSSARY = {
   sine50: ["Single-Sine Base 50°F method", "A precise way to compute GDD. It models the day's temperature as a sine wave between T_min and T_max and measures only the part of the curve above 50°F. It counts warm afternoons on cold days that simple averaging misses."],
   vsh: ["VSH (Varroa Sensitive Hygiene)", "A genetic trait: worker bees smell mite-infested brood cells, open them and remove the pupa, breaking the mite's breeding cycle. Higher VSH % = slower mite growth."],
   varroa: ["Varroa mite", "The #1 killer of honey bee colonies. A parasite that feeds on bees and spreads Deformed Wing Virus. Mite numbers explode in late summer."],
+  precision: ["Precision Index", "Your score for working like a precision beekeeper, from 0 to 100. It averages six habits: monitor, diagnose, target, timing, minimal disturbance and verify. Coach Argo fades its help as each habit gets strong. It counts for 40% of your final rank."],
+  method: ["The precision method", "Monitor → Alert → Diagnose → Act → Verify. Sensors watch continuously, an alert says WHAT changed, you diagnose WHY from two or more data streams, act on that colony only, then check a week later that the data moved."],
+  threshold: ["Treatment threshold", "The data level that justifies acting. For Varroa it's a 3% mite wash: below it, treating costs money and stresses bees for no benefit. Precision beekeepers treat on thresholds, not the calendar."],
+  alert: ["Alert vs. diagnosis", "An alert is a sensor stream leaving its normal band: humidity high, weight dropping, an odd tone. It says WHAT changed, not WHY. Some alerts are false alarms, such as nectar curing, a displaced probe or orientation flights."],
+  verify: ["Verification", "Checking a week after a fix that the data actually moved: humidity fell, stores rose, the mite wash dropped below 3%. Without it you never know whether a treatment worked."],
+  reducer: ["Entrance reducer", "A wooden strip that shrinks the hive entrance so a few guard bees can defend it. The fix for robbing in a dearth. Remove it in a big flow, because it slows foragers."],
   wash: ["Mite wash %", "Mites counted per 100 bees from an alcohol wash of ~300 bees. Keep it at or below 3.0% going into winter. Above 6% is an emergency."],
   oav: ["Oxalic Acid Vapor (OAV)", "A cheap mite treatment vaporized into the hive. It only kills mites riding on adult bees, not mites hidden in capped brood, so it is ~98% effective when the colony is broodless (early winter) and weak when brood is present."],
   formic: ["Formic Pro", "Formic-acid strips that reach mites inside capped brood. Safe with honey supers on. Danger: above 84°F the acid vaporizes too fast (a 'flash') and can kill the queen and brood. Check T_max first!"],
@@ -677,7 +711,7 @@ function makeHive(i, target, seed) {
     mouseGuard: true, propolis: Math.round(70 + r() * 25), vent: true, shb: Math.round(r() * 3), waxMoth: 0,
     congestion: 0, honeyBound: 0, swarmPrep: false, oilTrap: false, vigor: 78 + Math.round(r() * 16),
     openings: 0, openedTotal: 0, broodBreak: 0, norroaUntil: 0, apiguardUntil: 0, crisisWeek: -9, chilledWeek: -9, condensWeek: -9, robbedWeek: -9,
-    knownFailing: false, notes: [], hist: [], temp: 80, hz: 215, db: 44, rh: 66, weight: 0, delta: 0, flagsSeen: {}
+    knownFailing: false, reducer: false, swarmedWeek: -9, wash: null, notes: [], hist: [], temp: 80, hz: 215, db: 44, rh: 66, weight: 0, delta: 0, flagsSeen: {}
   };
   // A few teaching cases baked into the January fleet
   if (i === 3) { h.mites = 4.4; h.vsh = 24; }                                   // Clover Hollow: mite problem
@@ -686,6 +720,7 @@ function makeHive(i, target, seed) {
   if (i === 6) { h.vent = false; }                                               // Sycamore Ford: vent closed
   if (i === 4 || i === 10) { h.mouseGuard = false; }                             // Locust Lane, Dandelion Flat: no guard
   if (i === 14) { h.vsh = 82; h.queen.line = "VSH-Pol-line"; h.mites = 0.4; }    // Solitude Ridge: breeder candidate
+  h.wash = { w: -3, v: +h.mites.toFixed(1) };                                   // last December's wash
   h.weight = hiveWeight(h);
   sensorize(h, null, 1);
   return h;
@@ -696,7 +731,7 @@ function newState(target = "dd10", seed = Math.floor(Math.random() * 1e6)) {
     hives: [], selected: 0, wx: null, wxLog: [], gddLog: [{ week: 1, gdd: 0 }], log: [],
     lots: [], bulk: [], jars: {}, price: 14, revenue: 0, sync: 97, pestsCleared: 0,
     grafts: [], queensReady: [], quiz: {}, lessons: {}, unlocked: {}, visited: {}, seenTips: {},
-    ended: false, final: null,
+    ended: false, final: null, cases: [], caseSeq: 1, skills: null, weekPrec: [], mastered: {}, syncLow: false,
     settings: { fps: 60, mute: false, voice: true, rate: 1, voiceName: "", autoNarrate: true, debrief: true, coachChecks: true },
     cv: { inbound: 0, outbound: 0 }, assayLog: [], harvestedMono: 0
   };
@@ -704,6 +739,8 @@ function newState(target = "dd10", seed = Math.floor(Math.random() * 1e6)) {
   for (let i = 0; i < 15; i++) st.hives.push(makeHive(i, target, seed));
   st.wx = genWeather(1, seed);
   st.hives.forEach(h => recordHist(h));
+  st.skills = defaultSkills();
+  precisionWeekly([], true);
   return st;
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } }
@@ -783,7 +820,7 @@ function stepHive(h, wx, stage, events) {
   if (q.state === "droneLaying" || q.state === "queenless") h.vigor -= 4;
   // --- forage & stores
   let flow = cold ? Math.min(0, stage.flow) : stage.flow;
-  const guardDrag = h.mouseGuard && w >= 16 && w <= 36 ? 0.9 : 1;
+  const guardDrag = (h.mouseGuard && w >= 16 && w <= 36 ? 0.9 : 1) * (h.reducer && flow > 0.5 ? 0.93 : 1);
   const gain = flow > 0 ? flow * h.pop * 0.62 * (wx.solar / 600) * (0.35 + h.vigor / 140) * guardDrag : 0;
   const consume = h.pop * 0.1 + (cold ? 1.0 : 0.35) + (flow < 0 ? h.pop * 0.06 : 0) + (brood && cold ? 0.8 : 0);
   let net = gain - consume;
@@ -806,7 +843,7 @@ function stepHive(h, wx, stage, events) {
   }
   h.honeyBound = Math.max(0, h.honeyBound * 0.82 - (h.supers ? 3 : 0));
   // --- robbing in dearth
-  if (stage.key === "dearth" && h.pop < 9 && chance(0.18)) {
+  if (stage.key === "dearth" && h.pop < 9 && chance(h.reducer ? 0.04 : 0.18)) {
     const lost = Math.min(h.stores, rnd(6, 11)); h.stores -= lost; h.vigor -= 6; h.robbedWeek = w;
     events.push({ h, k: "bad", t: `${h.name} was robbed during the dearth: −${f1(lost)} lb of stores. Weak colonies need smaller entrances.` });
   }
@@ -824,7 +861,7 @@ function stepHive(h, wx, stage, events) {
   if (w >= 13 && w <= 27 && q.state === "laying") {
     if (h.swarmPrep && h.congestion >= 72) {
       h.pop *= 0.5; h.stores = Math.max(0, h.stores - 9); h.honeyBound = 0; h.swarmPrep = false;
-      q.state = "virgin"; q.stateWeeks = 0; h.broodBreak = 3; h.vigor -= 8;
+      q.state = "virgin"; q.stateWeeks = 0; h.broodBreak = 3; h.vigor -= 8; h.swarmedWeek = w;
       events.push({ h, k: "bad", t: `${h.name} SWARMED. Half the bees left with the old queen. A virgin queen must now mate. (Warning sign was 480 Hz piping.)` });
     } else if (h.congestion >= 78) {
       if (!h.swarmPrep) events.push({ h, k: "warn", t: `${h.name}: 480 Hz queen piping detected — swarm preparations! Add a super or split this week.` });
@@ -904,7 +941,8 @@ function advanceWeek() {
   S.gddLog.push({ week: S.week, gdd: S.gdd });
   if (S.week > 52) { S.week = 52; S.ended = true; }
   else S.wx = genWeather(S.week, S.seed);
-  S.hives.forEach(h => { if (h.alive) sensorize(h, S.wx, S.week); else sensorize(h, S.wx, S.week); recordHist(h); });
+  S.hives.forEach(h => { sensorize(h, S.wx, S.week); recordHist(h); });
+  if (!S.ended) precisionWeekly(events);
   events.forEach(e => logEvent(e.t, e.k, e.h ? e.h.id : null));
   return { events, stage };
 }
@@ -928,6 +966,8 @@ const ACTIONS = {
   guard: { icon: "🐭", name: "Mouse Guard", cost: 4, kind: "equip", when: "Install by Week 39 (late Sept). Remove in spring.", term: "guard" },
   super: { icon: "📦", name: "Add Super", cost: 38, kind: "equip", when: "When congestion is high during a flow. Max 4.", term: "super" },
   split: { icon: "✂️", name: "Split (sell nuc)", cost: 0, kind: "equip", when: "Weeks 12–30, strong colony (≥10 frames of bees). Stops swarming, +$180.", term: "split" },
+  wash: { icon: "🧫", name: "Mite Wash (300 bees)", cost: 1, kind: "sample", when: "Every ~6 weeks in season, on a warm day (≥50°F). Measures mites; doesn't treat.", term: "wash" },
+  reducer: { icon: "🚪", name: "Entrance Reducer", cost: 0, kind: "equip", when: "Weak colonies in a dearth, or against robbing. Remove it for big flows.", term: "reducer" },
   harvest: { icon: "🍯", name: "Harvest Super Honey", cost: 0, kind: "equip", when: "When supers hold ≥ 8 lb. Harvest before the next flow blends varietals.", term: "monofloral" }
 };
 
@@ -950,6 +990,11 @@ function actionRisk(h, a) {
     case "split": if (w < 12 || w > 30 || h.pop < 10) return { block: true, msg: `Splits need weeks 12–30 and a strong colony (≥10 frames of bees). ${h.name} has ${f1(h.pop)} frames.` }; break;
     case "super": if (h.supers >= 4) return { block: true, msg: `${h.name} already has 4 supers.` };
       if (cold) return { msg: `Adding empty boxes in the cold makes it harder for the cluster to stay warm.`, soft: true }; break;
+    case "wash":
+      if (cold) return { block: true, msg: `Too cold to open ${h.name} for a wash (below 50°F). Rely on the last wash and the camera until it warms up.` };
+      if (h.openings >= 3) return { msg: `${h.name} has been opened ${h.openings} times this week. A wash is another opening.` };
+      if (h.wash && w - h.wash.w < 2) return { soft: true, msg: `You washed ${h.name} ${w - h.wash.w === 0 ? "this week" : "last week"} (${f1(h.wash.v)}%). Mite numbers change slowly, so washing again this soon mostly costs bees and an opening.` }; break;
+    case "reducer": if (!h.reducer && stageAt(S.gdd, w).flow > 0.5 && h.pop >= 9) return { soft: true, msg: `A strong colony in a big flow needs a wide entrance. A reducer will slow its foragers (about −7% forage).` }; break;
     case "harvest": if (h.superHoney < 8) return { block: true, msg: `${h.name}'s supers hold only ${f1(h.superHoney)} lb — not worth extracting yet.` }; break;
   }
   return null;
@@ -961,6 +1006,7 @@ function doAction(h, a, opts = {}) {
   simRng = Math.random;
   if (A && A.cost > S.cash) { toast(`Not enough cash for ${A.name} (${money(A.cost)}).`, "bad"); sfx("err"); return false; }
   const pay = () => { if (A && A.cost) S.cash -= A.cost; };
+  if (!["wash", "harvest", "inspect"].includes(a) && typeof precisionOnAction === "function") precisionOnAction(h, a, actionRisk(h, a));
   let msg = "", kind = "ok", teach = "";
   switch (a) {
     case "formic":
@@ -993,7 +1039,7 @@ function doAction(h, a, opts = {}) {
       if (cold) { h.vigor -= 12; h.stores += 2; h.chilledWeek = w; msg = `Cold syrup in ${h.name}: the cluster was chilled and humidity rose (−12 vigor).`; kind = "bad"; teach = "In freezing weather feed solid Winter Fondant, never liquid syrup."; }
       else {
         h.stores = Math.min(cfgOf(h).cap, h.stores + 7); msg = `${h.name} fed 1:1 syrup (+7 lb).`;
-        if (stageAt(S.gdd, w).key === "dearth" && chance(0.3)) { h.stores -= 9; h.robbedWeek = w; msg += " Robbers found the syrup scent — fighting at the entrance (−9 lb)."; kind = "warn"; }
+        if (stageAt(S.gdd, w).key === "dearth" && chance(h.reducer ? 0.08 : 0.3)) { h.stores -= 9; h.robbedWeek = w; msg += " Robbers found the syrup scent — fighting at the entrance (−9 lb)."; kind = "warn"; }
       }
       break;
     case "fondant": pay(); h.stores = Math.min(cfgOf(h).cap + 8, h.stores + 8); msg = `Fondant placed over ${h.name}'s cluster (+8 lb).`; break;
@@ -1017,6 +1063,18 @@ function doAction(h, a, opts = {}) {
       if (lot.tainted) { kind = "bad"; msg = `${h.name}'s super honey was thymol-tainted and had to be discarded (${f1(lot.lbs)} lb).`; teach = "Never treat with Apiguard while supers are on."; }
       break;
     }
+    case "wash": {
+      pay();
+      const age = h.wash ? w - h.wash.w : 99;
+      doInspectionOpening(h, "sample", true); recordWash(h);
+      const v = h.wash.v;
+      msg = `Mite wash on ${h.name}: ${f1(v)}%, ${v > 3 ? "ABOVE" : "below"} the 3% threshold.`; kind = v > 3 ? "warn" : "ok";
+      logEvent(msg, kind, h.id); toast(msg, kind); sfx(kind === "warn" ? "warn" : "ok");
+      precisionOnWash(h, age);
+      if (v <= 3) coachSay(msg + (h.mites > 2 ? " Close to the line, so wash again in a few weeks." : " No treatment needed. Measuring first just saved you money and stress on the bees."), { silent: !ui.fromVoice && !(S.mode === "training" && levelOf("monitor") === "guided") });
+      saveSoon(); renderAll(); return true;
+    }
+    case "reducer": h.reducer = !h.reducer; msg = `${h.name}: entrance reducer ${h.reducer ? "installed" : "removed"}.`; break;
     case "inspect": return true;
   }
   h.weight = hiveWeight(h);
@@ -1048,18 +1106,23 @@ function harvestHive(h) {
   return lot;
 }
 
-function doInspectionOpening(h) {
+function doInspectionOpening(h, purpose = "inspect", quiet = false) {
   const wx = S.wx, w = S.week;
   h.openings++; h.openedTotal++;
   h.propolis = Math.max(0, h.propolis - 4);
-  let msg = `${h.name} opened for a 6-step audit (opening ${h.openings} this week). Propolis −4%.`, kind = "info";
+  let msg = `${h.name} opened ${{ inspect: "for a 6-step audit", sample: "for a mite wash", dx: "to check a diagnosis", work: "for hive work" }[purpose] || ""} (opening ${h.openings} this week). Propolis −4%.`, kind = "info";
   if (isCold(wx)) { h.vigor -= 6; h.chilledWeek = w; msg += " Cold air chilled the cluster (−6 vigor)."; kind = "warn"; }
   if (h.openings > 3) { h.vigor -= 8; h.chilledWeek = w; msg += " OVER-INSPECTION: brood chilled (−8 vigor)."; kind = "bad"; coachSay("That was more than three openings this week. Every opening cracks the propolis seal and chills brood. Let your sensors do the watching.", { priority: true }); }
   if (h.queen.state === "failing") h.knownFailing = true;
   h.vigor = clamp(h.vigor, 0, 100);
   sensorize(h, wx, w);
   logEvent(msg, kind, h.id);
-  toast(msg, kind);
+  if (!quiet || kind !== "info") toast(msg, kind);
+  if (S.skills) {
+    if (isCold(wx)) skillAdd("minimal", 0, `Opened ${h.short} below 50°F`, h);
+    else if (h.openings > 3) skillAdd("minimal", 0, `Opened ${h.short} more than 3 times this week`, h);
+    else if (purpose === "inspect") { const has = openCases(h).length > 0; skillAdd("minimal", has ? 1 : 0.5, has ? `Full inspection of ${h.short} to investigate an open alert` : `Routine inspection of ${h.short} with no alert; the sensors could have answered that`, h); }
+  }
   saveSoon();
 }
 
@@ -1089,7 +1152,7 @@ function hiveIssues(h) {
   out.sort((a, b) => b.sev - a.sev || (ISSUE_PRI[b.key] || 0) - (ISSUE_PRI[a.key] || 0));
   return out;
 }
-const ISSUE_PRI = { formic: 10, queenless: 9, starve: 9, vent: 8, mites: 8, swarm: 8, dronelaying: 7, guard: 6, stores: 5, failing: 5, shb: 4, congestion: 4, harvest: 3, cfg: 3, propolis: 2 };
+const ISSUE_PRI = { formic: 10, queenless: 9, starve: 9, vent: 8, mites: 8, swarm: 8, curing: 8, probe: 7, robbing: 7, dronelaying: 7, guard: 6, orientation: 6, stores: 5, failing: 5, verify: 4, shb: 4, congestion: 4, wash: 3, harvest: 3, cfg: 3, propolis: 2 };
 function bestMiteTx(h) {
   const wx = S.wx;
   if (!hasBrood(h)) return "oav";
@@ -1098,7 +1161,7 @@ function bestMiteTx(h) {
   if (h.supers === 0 && wx.tmaxAvg >= 60) return "apiguard";
   return "formic";
 }
-function hiveSev(h) { const iss = hiveIssues(h); return iss.length ? iss[0].sev : 0; }
+function hiveSev(h) { const iss = visibleIssues(h); return iss.length ? iss[0].sev : 0; }
 function statusPill(sev) { return ["<span class='pill ok'>● Healthy</span>", "<span class='pill warn'>● Needs attention</span>", "<span class='pill bad'>● Problem</span>", "<span class='pill dead'>☠ Dead</span>"][sev]; }
 
 /* What the combined streams prove for one colony (Telemetry synthesis verdict) */
@@ -1111,7 +1174,8 @@ function diagnose(h) {
   if (h.swarmPrep) return { v: "Pre-swarm (480 Hz piping)", c: "bad", proves: "480 Hz piping + high weight + congestion " + f0(h.congestion) + "% during a flow.", ruled: "Rules out robbing: robbing has no piping and happens in a dearth with fighting on camera." };
   if (cold && !h.vent) return { v: "Wet cluster (condensation)", c: "bad", proves: "RH > 85% + cluster heating normally + vent logged closed.", ruled: "Rules out simple cold stress: temperature alone looks fine here — only humidity reveals it." };
   if (cold && h.stores < 20) return { v: "Starvation risk", c: "bad", proves: "Weight near empty-hive tare + steady winter loss + live hum.", ruled: "Rules out dead-out (hum and humidity cycling prove bees are alive)." };
-  if (h.mites > 6) return { v: "Varroa / DWV pressure", c: "bad", proves: `Wash ${f1(h.mites)}% + camera sees deformed wings + brood temp unstable.`, ruled: `Rules out 'VSH is handling it' — VSH ${h.vsh}% isn't enough at this load.` };
+  const mk = miteKnown(h);
+  if (mk.src === "wash" && mk.v > 3) return { v: "Varroa / DWV pressure", c: mk.v > 6 ? "bad" : "warn", proves: `Wash ${f1(mk.v)}% + camera sees deformed wings + brood temp unstable.`, ruled: `Rules out 'VSH is handling it' — VSH ${h.vsh}% isn't enough at this load.` };
   if (h.robbedWeek >= w - 1) return { v: "Robbing", c: "warn", proves: "Sudden weight loss during dearth + fighting at the entrance on camera, no piping.", ruled: "Rules out a swarm (swarms leave without fighting, after 480 Hz piping)." };
   if (h.congestion > 65 && stage.flow > 0.3) return { v: "Honey-bound / congested", c: "warn", proves: "Fast weight gain + normal 250 Hz hum + rising RH from curing nectar.", ruled: "Rules out a drone-laying queen (weight would fall and the hum would warble)." };
   if (stage.key === "slf") return { v: "Honeydew flow (SLF)", c: "info", proves: "Weight gain with no pollen loads on camera + high night RH + GDD past 2,450.", ruled: "Rules out a Tulip Poplar flow — that ended near 1,250 GDD." };
@@ -1125,7 +1189,7 @@ function seasonalAdvice() {
   const w = S.week, stage = stageAt(S.gdd, w), wx = S.wx;
   if (w <= 8) return { ic: "❄️", t: "Winter: don't open hives. Read weight to check food, feed fondant to light colonies, and keep quilt vents open." };
   if (w <= 12 && S.gdd < 140) return { ic: "🍁", t: `Late winter: brood rearing restarts and food disappears fast. Watch for Dandelion bloom at 140 GDD (now ${f0(S.gdd)}).` };
-  if (stage.key === "dandelion") return { ic: "🌼", t: "Dandelion bloom — the spring IPM trigger. Apply Norroa to every colony now and remove mouse guards." };
+  if (stage.key === "dandelion") return { ic: "🌼", t: "Dandelion bloom — the spring IPM window. Mite-wash first, then apply Norroa where the wash finds mites (≥1%). Remove mouse guards." };
   if (["apple", "locust"].includes(stage.key)) return { ic: "📦", t: "Swarm season. Add supers to congested colonies and split strong ones. Listen for 480 Hz piping." };
   if (stage.key === "poplar") return { ic: "🌷", t: "Tulip Poplar main flow. Keep supers on. Harvest before clover blends in (see the CV Scanner harvest window)." };
   if (stage.key === "clover") return { ic: "☘️", t: "Clover flow. Harvest poplar supers, then check mites — they climb from here." };
@@ -1137,19 +1201,21 @@ function seasonalAdvice() {
 }
 function fleetPriorities(limit = 3) {
   const list = [];
-  S.hives.forEach(h => { if (!h.alive) return; const iss = hiveIssues(h); if (iss.length && iss[0].sev >= 1) list.push({ h, i: iss[0] }); });
-  list.sort((a, b) => b.i.sev - a.i.sev || (ISSUE_PRI[b.i.key] || 0) - (ISSUE_PRI[a.i.key] || 0) || (b.i.key === "mites" ? b.h.mites - a.h.mites : 0) || a.h.id - b.h.id);
+  S.hives.forEach(h => { if (!h.alive) return; const iss = visibleIssues(h); if (iss.length && iss[0].sev >= 1) list.push({ h, i: iss[0] }); });
+  list.sort((a, b) => b.i.sev - a.i.sev || (ISSUE_PRI[b.i.key] || 0) - (ISSUE_PRI[a.i.key] || 0) || a.h.id - b.h.id);
   return list.slice(0, limit);
 }
 
 /* ---------- Overwintering scorecard ---------- */
 function winterOdds(h) {
   if (!h.alive) return { odds: 0, pass: { stores: false, mites: false, vsh: false, guard: false }, notes: [h.cause] };
-  const pass = { stores: h.stores >= 65, mites: h.mites <= 3.0, vsh: h.vsh >= 50, guard: h.mouseGuard };
+  const mk = S.ended || typeof miteKnown !== "function" ? { v: h.mites, src: "truth" } : miteKnown(h);
+  const mv = mk.v == null ? 99 : mk.v;
+  const pass = { stores: h.stores >= 65, mites: mv <= 3.0 && mk.src !== "stale", vsh: h.vsh >= 50, guard: h.mouseGuard };
   let odds = 0.97;
   const notes = [];
   if (!pass.stores) { odds -= h.stores < 45 ? 0.55 : 0.3; notes.push("light stores"); }
-  if (!pass.mites) { odds -= h.mites > 6 ? 0.6 : 0.3 * (h.vsh >= 70 ? 0.5 : 1); notes.push("mites"); }
+  if (!pass.mites) { odds -= mv > 6 && mk.src !== "stale" ? 0.6 : 0.3 * (h.vsh >= 70 ? 0.5 : 1); notes.push(mk.src === "stale" || mk.src === "none" ? "mite data stale" : "mites"); }
   if (!pass.vsh) { odds -= 0.08; notes.push("low VSH"); }
   if (!pass.guard) { odds -= 0.2; notes.push("no guard"); }
   if (!h.vent) { odds -= 0.25; notes.push("vent closed"); }
@@ -1161,8 +1227,10 @@ function scorecard() {
   const rows = S.hives.map(h => ({ h, ...winterOdds(h) }));
   const expected = rows.reduce((s, r) => s + r.odds, 0);
   const rate = expected / 15;
-  const rank = rate >= 0.9 ? ["🏆 Master Precision Beekeeper", "Elite stewardship — your fleet is ready for winter."] : rate >= 0.75 ? ["🥇 Journeyman Apiarist", "Strong season. Tighten mite control and stores for a top rank."] : rate >= 0.55 ? ["🥈 Apprentice Beekeeper", "You're learning fast. Review the Sensor Academy and seasonal priorities."] : ["🐣 Novice — Back to the Academy", "Many colonies are at risk. Replay with the coach's priorities each week."];
-  return { rows, expected, rate, rank };
+  const pi = typeof precisionIndex === "function" ? precisionIndex() : null;
+  const combined = pi == null ? rate : 0.6 * rate + 0.4 * pi / 100;
+  const rank = combined >= 0.9 ? ["🏆 Master Precision Beekeeper", "Elite stewardship — your fleet is ready for winter."] : combined >= 0.75 ? ["🥇 Journeyman Apiarist", "Strong season. Tighten your precision habits and stores for a top rank."] : combined >= 0.55 ? ["🥈 Apprentice Beekeeper", "You're learning fast. Review the Sensor Academy and seasonal priorities."] : ["🐣 Novice — Back to the Academy", "Many colonies are at risk. Replay and work every alert through the loop: monitor, diagnose, act, verify."];
+  return { rows, expected, rate, rank, pi, combined };
 }
 </script>
 <script>
@@ -1227,6 +1295,11 @@ function playHive(h, secs = 3.5) {
 }
 function describeSound(h) {
   if (!h.alive) return "Silence. A dead-out has no hum at all.";
+  if (typeof alertStageOpen === "function" && alertStageOpen(h) && S.mode !== "expert" && levelOf("diagnose") !== "ind") {
+    const hz = h.swarmPrep ? 480 : Math.round(h.hz);
+    return `Peak near ${hz} hertz at ${Math.round(h.db)} decibels. Compare it with the bands: a content hum sits near 250, queenless roars at 310 to 330, a drone layer warbles near 290, and swarm piping is 480. Diagnose the alert to see the verdict.`;
+  }
+  if (typeof alertStageOpen === "function" && alertStageOpen(h)) return `Peak near ${h.swarmPrep ? 480 : Math.round(h.hz)} hertz at ${Math.round(h.db)} decibels. Open alert: diagnose it yourself.`;
   if (h.swarmPrep) return "Hear the toots near 480 hertz? That's queen piping. This colony is about to swarm.";
   if (h.queen.state === "queenless") return "That rough, wavering roar above 300 hertz is the classic queenless sound.";
   if (h.queen.state === "droneLaying") return "A warbling tone around 290 hertz, and a dwindling population. That fits a failing, drone-laying queen.";
@@ -1341,6 +1414,7 @@ const TERM_ALIASES = [
   ["dearth", /dearth/], ["robbing", /robbing|robber/], ["slf", /lanternfly|honeydew|\bslf\b/], ["checker", /checker/], ["split", /\bsplit|\bnuc\b/], ["requeen", /requeen/],
   ["fkb", /freeze[- ]?killed|pinhead|assay/], ["super", /\bsupers?\b/], ["fusion", /fusion|correlat|combine/], ["yolo", /yolo|computer vision|camera/], ["lorawan", /lora|gateway/],
   ["monofloral", /monofloral|varietal/], ["provenance", /provenance/], ["dewpoint", /dew ?point|humidity/], ["sync", /sync/], ["vigor", /vigou?r/], ["tmax", /t ?max|max(imum)? temp/],
+  ["precision", /precision (index|score)/], ["method", /precision (method|way|loop)|the method|the loop/], ["threshold", /threshold/], ["verify", /verif/], ["alert", /\balerts?\b|false alarm/], ["reducer", /reducer/],
   ["inspection", /inspect|six[- ]step|6[- ]step|audit/], ["varroa", /varroa|\bmites?\b/]
 ];
 function findTerm(t) { for (const [k, re] of TERM_ALIASES) if (re.test(t)) return k; return null; }
@@ -1350,7 +1424,7 @@ const TAB_WORDS = [
   ["tab-weather", /weather|station|gdd tab|bloom|phenolog/], ["tab-winter", /winter|scorecard|score|rank/]
 ];
 function findTab(t) { for (const [id, re] of TAB_WORDS) if (re.test(t)) return id; return null; }
-const ACTION_WORDS = [["formic", /formic/], ["oav", /oxalic|\boav\b|vapou?r/], ["apiguard", /apiguard|thymol/], ["norroa", /norroa|nora|biocontrol/], ["fondant", /fondant|candy/], ["syrup", /syrup/],
+const ACTION_WORDS = [["wash", /mite wash|alcohol wash|\bwash\b|\bsample\b/], ["reducer", /reducer|reduce the entrance/], ["formic", /formic/], ["oav", /oxalic|\boav\b|vapou?r/], ["apiguard", /apiguard|thymol/], ["norroa", /norroa|nora|biocontrol/], ["fondant", /fondant|candy/], ["syrup", /syrup/],
   ["guard", /mouse guard|guard/], ["super", /super/], ["split", /split/], ["harvest", /harvest/], ["vent", /vent/], ["oiltrap", /oil trap|beetle trap|trap/], ["inspect", /inspect|open (the )?hive|audit/], ["listen", /listen|hear|sound/]];
 
 function handleCommand(raw, spoken = false) {
@@ -1375,7 +1449,13 @@ function handleCommand(raw, spoken = false) {
   if (navVerb && !findHive(t) && !ACTION_WORDS.some(([k, re]) => k !== "harvest" && re.test(t))) { const tb = findTab(t); if (tb) { showTab(tb); if (tb === "tab-weather") speakWeather(); else coachSay(`${TABS.find(x => x.id === tb).full}. ${TABS.find(x => x.id === tb).purpose}`); return; } }
   if (/\b(weather|forecast|how hot|how cold|temperature outside|t ?max)\b/.test(t) && !/\b(explain|what is|define)\b/.test(t)) { speakWeather(); return; }
   if (/\b(cash|money|budget|how much do i have)\b/.test(t)) { say(`You have ${money(S.cash)} in the apiary cash reserve. Total revenue so far is ${money(S.revenue)}.`); return; }
-  if (/\b(score|survival|odds|rank|how am i doing)\b/.test(t) && !/\b(go to|open|show)\b/.test(t)) { const sc = scorecard(); say(`Projected winter survival is ${Math.round(sc.rate * 100)} percent. That's ${sc.rank[0].replace(/^\S+\s/, "")}. ${sc.rank[1]}`); return; }
+  const defQ = /\b(what is|what's|whats|what are|explain|define|meaning)\b/.test(t);
+  if (!defQ && /\b(precision (index|score)|my skills|how am i learning|your read|read on me|what do you think of me)\b/.test(t)) { const pi = precisionIndex(); say(`${pi == null ? "No Precision Index yet." : "Your Precision Index is " + Math.round(pi) + "."} ${coachRead()}`); return; }
+  if (/\b(score|survival|odds|rank|how am i doing)\b/.test(t) && !/\b(go to|open|show)\b/.test(t)) { const sc = scorecard(); say(`Projected winter survival is ${Math.round(sc.rate * 100)} percent${sc.pi == null ? "" : ", and your Precision Index is " + Math.round(sc.pi)}. That's ${sc.rank[0].replace(/^\S+\s/, "")}. ${sc.rank[1]}`); return; }
+  if (!defQ && /\bdiagnos/.test(t)) { const h = findHive(t); const c = S.cases.find(x => x.stage === "alert" && (!h || x.h === h.id)) || S.cases.find(x => x.stage === "act" && (!h || x.h === h.id)); if (c) openDiagnosis(c.id); else say(h ? `${h.name} has no open alert to diagnose.` : "There are no open alerts to diagnose right now."); return; }
+  if (!defQ && /\bverify\b|\bcheck (the|my) fix/.test(t)) { const h = findHive(t); const c = S.cases.find(x => x.stage === "verify" && S.week > x.actW && (!h || x.h === h.id)); if (c) verifyCase(c.id); else say("Nothing is ready to verify. Verification opens one week after you act."); return; }
+  if (!defQ && /\b(log and monitor|just monitor|keep watching|false alarm|dismiss)\b/.test(t)) { const h = findHive(t) || sel; const c = S.cases.find(x => x.h === h.id && x.stage !== "closed" && x.stage !== "verify"); if (c) monitorCase(c.id); else say(`${h.name} has no open alert.`); return; }
+  if (!defQ && /\b(alerts|cases|case board|any alerts|open alerts)\b/.test(t)) { speakCases(); return; }
 
   // Explain / define a term
   const explainVerb = /\b(what (is|are|does|do)|what's|whats|explain|define|meaning|tell me about|why|how does)\b/.test(t);
@@ -1385,7 +1465,7 @@ function handleCommand(raw, spoken = false) {
 
   // Actions on a hive
   const act = ACTION_WORDS.find(([, re]) => re.test(t));
-  const actVerb = /\b(apply|use|treat|give|put|add|install|feed|split|harvest|inspect|open|close|toggle|remove|listen|hear|play|place|vaporize|run)\b/.test(t);
+  const actVerb = /\b(apply|use|treat|give|put|add|install|feed|split|harvest|inspect|open|close|toggle|remove|listen|hear|play|place|vaporize|run|wash|sample|take|do|reduce)\b/.test(t);
   if (act && actVerb) {
     const h = hive || sel; selectHive(h.id, true);
     const a = act[0];
@@ -1413,8 +1493,8 @@ function explainTerm(k) {
 }
 function describeHive(h) {
   if (!h.alive) return `${h.name} is dead. Cause: ${h.cause}.`;
-  const iss = hiveIssues(h), d = diagnose(h);
-  let s = `${h.name}: ${d.v}. Weight ${f1(h.weight)} pounds, ${h.delta >= 0 ? "up" : "down"} ${f1(Math.abs(h.delta))} this week. Stores ${f0(h.stores)} pounds, mites ${f1(h.mites)} percent, V S H ${h.vsh} percent.`;
+  const iss = visibleIssues(h), d = diagnose(h), mk = miteKnown(h), hidden = alertStageOpen(h);
+  let s = `${h.name}: ${hidden ? "open alert, not yet diagnosed" : d.v}. Weight ${f1(h.weight)} pounds, ${h.delta >= 0 ? "up" : "down"} ${f1(Math.abs(h.delta))} this week. Stores ${f0(h.stores)} pounds, ${mk.src === "none" ? "no mite wash yet" : `last mite wash ${f1(mk.v)} percent${mk.src === "stale" ? ", but that's stale" : ""}`}, V S H ${h.vsh} percent.`;
   if (iss.length) s += ` Top concern: ${iss[0].label}. ${iss[0].why}` + (iss[0].act ? ` Suggested fix: ${iss[0].act.label}.` : "");
   else s += " Nothing needs doing — leave it closed and let the sensors watch.";
   return s;
@@ -1442,7 +1522,7 @@ function guardedAction(h, a) {
   if (a === "oiltrap") { toggleOilTrap(h); return; }
   const r = actionRisk(h, a);
   if (r && r.block) { toast(r.msg, "warn"); coachSay(r.msg); sfx("warn"); return; }
-  if (r && S.mode === "training" && S.settings.coachChecks) {
+  if (r && S.mode === "training" && S.settings.coachChecks && levelOf("timing") !== "ind") {
     coachSay("Coach check. " + r.msg);
     modal({
       title: `${r.soft ? "🤔" : "⚠️"} Coach check — ${ACTIONS[a] ? ACTIONS[a].name : a} on ${h.name}`,
@@ -1455,6 +1535,7 @@ function guardedAction(h, a) {
 }
 function toggleVent(h, open) {
   if (!h.alive) return;
+  if (open && !h.vent) precisionOnAction(h, "vent", null);
   h.vent = open; sfx("click");
   const cold = isCold(S.wx);
   const msg = `${h.name}: upper quilt vent ${open ? "OPEN" : "CLOSED"}.`;
@@ -1465,7 +1546,7 @@ function toggleVent(h, open) {
 }
 function toggleOilTrap(h) {
   if (!h.alive) return;
-  if (!h.oilTrap) { if (S.cash < 7) { toast("Not enough cash ($7).", "bad"); return; } S.cash -= 7; }
+  if (!h.oilTrap) { if (S.cash < 7) { toast("Not enough cash ($7).", "bad"); return; } S.cash -= 7; precisionOnAction(h, "oiltrap", null); }
   h.oilTrap = !h.oilTrap; sfx("click");
   const msg = `${h.name}: SHB oil trap ${h.oilTrap ? "installed" : "removed"}.`; logEvent(msg, "ok", h.id); toast(msg, "ok");
   saveSoon(); renderAll();
@@ -1487,7 +1568,7 @@ function noteAgreement(h, tags) {
   const q = h.queen.state, out = [];
   if (tags.includes("claims-queenright")) out.push(q === "laying" ? ["ok", "Agrees: brood temp locked at 94°F and normal hum."] : ["bad", `Contradicts sensors: acoustic + temp say ${q === "queenless" ? "queenless" : q === "droneLaying" ? "drone-laying queen" : "queen trouble"}. Voice logs carry expectation bias.`]);
   if (tags.includes("claims-queenless")) out.push(q === "queenless" ? ["ok", "Agrees: queenless roar on the acoustic stream."] : ["warn", "Sensors don't show a queenless roar. Check for eggs again before buying a queen."]);
-  if (tags.includes("mites")) out.push(h.mites > 3 ? ["ok", `Agrees: wash ${f1(h.mites)}%.`] : ["warn", `Wash is only ${f1(h.mites)}% — keep watching.`]);
+  if (tags.includes("mites")) { const mk = miteKnown(h); out.push(mk.src !== "wash" ? ["warn", "No recent mite wash to check this against. Take a wash: a note is not a measurement."] : mk.v > 3 ? ["ok", `Agrees: last wash ${f1(mk.v)}%.`] : ["warn", `Last wash was only ${f1(mk.v)}%. Keep watching.`]); }
   if (tags.includes("swarm")) out.push(h.swarmPrep ? ["ok", "Agrees: 480 Hz piping detected."] : ["warn", "No piping yet — queen cells may be supersedure cells."]);
   if (tags.includes("stores")) out.push(["info", `Scale says ${f0(h.stores)} lb of stores.`]);
   if (!out.length) out.push(["info", "Logged. No sensor claim to cross-check."]);
@@ -1507,7 +1588,7 @@ function addVoiceNote(text) {
 function toast(msg, kind = "info", ms = 4500) {
   const el = document.createElement("div"); el.className = "toast " + kind; el.innerHTML = esc(msg);
   $("#toastRoot").prepend(el);
-  const kids = $("#toastRoot").children; while (kids.length > 5) kids[kids.length - 1].remove();
+  const kids = $("#toastRoot").children; while (kids.length > 3) kids[kids.length - 1].remove();
   setTimeout(() => { el.style.transition = "opacity .4s"; el.style.opacity = "0"; setTimeout(() => el.remove(), 400); }, ms);
 }
 let modalStack = [];
@@ -1551,7 +1632,9 @@ const TOURS = {
   "tab-apiary": [
     { sel: "#tabnav", t: "Your eight stations", x: "These tabs are the stations of your apiary. In Training mode they unlock one at a time as you finish each lesson, so you're never overwhelmed. Weather is always open for reference." },
     { sel: "#hdrStats", t: "The header: your vital signs", x: "Date and season, Growing Degree Days, how many colonies are alive, your honey and your cash. G D D is the heat total that tells you which flowers are blooming. Tap any dotted word for a definition." },
-    { sel: "#apiaryNext", t: "Start here every week", x: "This banner shows your single most important job right now. If you're ever unsure what to do, do this. The Fix button takes you straight to the right tool." },
+    { sel: "#apiaryNext", t: "Start here every week", x: "This banner shows your single most important job right now, and which step of the precision method it is. If you're ever unsure what to do, do this." },
+    { sel: "#caseBoard", t: "The precision case board", x: "Precision beekeeping is a loop: monitor, alert, diagnose, act, verify. Every alert from your sensors lands here and moves left to right as you work it. An alert tells you what changed, not why, and some are false alarms. You diagnose the cause from the data." },
+    { sel: "#precisionPanel", t: "I learn how you work", x: "I grade every choice against six precision habits. As a habit gets strong, I step back and give you less help. If it slips, I step in again. Your Precision Index counts for 40 percent of your final rank." },
     { sel: "#yardCanvas", t: "The yard map", x: "All 15 hives, each linked by radio to the weather station gateway. Green is healthy, amber needs attention, red is a problem, grey is dead. Click a hive to select it." },
     { sel: "#yardViews", t: "Three ways to see the yard", x: "Forage shows where bees are flying. Infrared shows the warm winter cluster inside each hive. Varroa and V S H risk colors each hive by mite load and genetics." },
     { sel: "#selSummary", t: "The selected colony, in plain English", x: "Here the simulator explains what's going on with the selected hive and suggests one fix. All 15 raw readings are tucked under 'All readings' so they don't clutter the screen." },
@@ -1753,6 +1836,7 @@ function nextWeek(fromAuto = false) {
   closeAllModals(); ui.insp = null;
   const res = advanceWeek();
   if (!res) return;
+  res.prec = (S.weekPrec || []).slice(); S.weekPrec = [];
   sfx("week"); save(); renderAll();
   const bad = res.events.filter(e => e.k === "bad"), deaths = res.events.filter(e => e.death);
   if (S.ended) { setAuto(false); showSeasonEnd(); return; }
@@ -1765,6 +1849,13 @@ function nextWeek(fromAuto = false) {
   if (S.settings.debrief) showRecap(res);
   else { res.events.slice(0, 4).forEach(e => toast(e.t, e.k === "bloom" ? "info" : e.k)); speakPriorities(); }
 }
+function precRecapHTML(prec) {
+  const ws = weakestSkill(), k = ws || "diagnose";
+  const items = (prec || []).slice(-8).map(p => `<li class="mb-1">${p.v >= 0.75 ? "🟢" : p.v >= 0.4 ? "🟡" : "🔴"} <b>${SKILLS[p.k][0]} ${SKILLS[p.k][1]}</b>: ${esc(p.why)}</li>`).join("");
+  return `<div class="card mt-3" style="background:var(--panel2)"><div class="flex flex-wrap items-center gap-2"><h4 class="font-bold" style="margin:0">🎯 Precision method: how you worked</h4><span class="pill info">Precision Index ${precisionIndex() == null ? "—" : Math.round(precisionIndex())}</span></div>
+    ${items ? `<ul class="mt-1" style="padding-left:0;list-style:none">${items}</ul>` : `<p class="sub mt-1">No precision choices were graded last week. Work the alerts on the case board: diagnose, act, verify.</p>`}
+    <div class="prio mt-1"><span class="ic">🧭</span><span class="tx"><b>Coach focus: ${SKILLS[k][1]}</b> (${LVL[levelOf(k)][0]}). ${esc(SKILLS[k][3])}</span></div></div>`;
+}
 function showRecap(res) {
   const wx = S.wx, st = stageAt(S.gdd, S.week), pr = fleetPriorities(4), sa = seasonalAdvice();
   const ev = res.events.length ? res.events.slice(0, 9).map(e => `<li class="mb-1">${e.k === "bad" ? "🔴" : e.k === "warn" ? "🟠" : e.k === "ok" ? "🟢" : "🔵"} ${esc(e.t)}</li>`).join("") : `<li class="sub">A quiet week — no events.</li>`;
@@ -1776,7 +1867,7 @@ function showRecap(res) {
       <div><h4 class="font-bold mb-1">This week</h4>
         <p class="sub mb-2">${wx.icon} High ${f1(wx.tmax)}°F · Low ${f1(wx.tmin)}°F · ${st.icon} ${esc(st.name)} · ${f0(S.gdd)} GDD</p>
         <div class="prio mb-2"><span class="ic">${sa.ic}</span><span class="tx">${esc(sa.t)}</span></div>
-        <h4 class="font-bold mb-1">Your priorities</h4><ol style="padding-left:1.1rem">${prios}</ol></div></div>`,
+        <h4 class="font-bold mb-1">Your priorities</h4><ol style="padding-left:1.1rem">${prios}</ol></div></div>${precRecapHTML(res.prec)}`,
     buttons: [{ label: "🔊 Read aloud", cls: "btn", close: false, onClick: () => { speakPriorities(); return true; } }, { label: "Got it — let's work", cls: "btn go" }],
     wide: true
   });
@@ -1785,19 +1876,21 @@ function showRecap(res) {
 }
 function showSeasonEnd() {
   closeAllModals();
-  const sc = scorecard(); S.final = { rate: sc.rate, rank: sc.rank[0] }; save();
+  const sc = scorecard(); S.final = { rate: sc.rate, rank: sc.rank[0], pi: sc.pi }; save();
   sfx("lesson");
   modal({
     title: "🏁 Season complete — Overwintering audit",
     body: `<p class="text-lg"><b>${sc.rank[0]}</b></p><p>${esc(sc.rank[1])}</p>
       <div class="grid gap-2 mt-3" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
       <div class="kpi"><div class="lab">Expected survival</div><div class="val">${Math.round(sc.rate * 100)}%</div></div>
+      <div class="kpi"><div class="lab">Precision Index</div><div class="val">${sc.pi == null ? "—" : Math.round(sc.pi)}</div></div>
       <div class="kpi"><div class="lab">Colonies alive</div><div class="val">${S.hives.filter(h => h.alive).length}/15</div></div>
       <div class="kpi"><div class="lab">Revenue</div><div class="val">${money(S.revenue)}</div></div>
-      <div class="kpi"><div class="lab">Cash</div><div class="val">${money(S.cash)}</div></div></div>`,
+      <div class="kpi"><div class="lab">Cash</div><div class="val">${money(S.cash)}</div></div></div>
+      <p class="sub mt-2">Rank = 60% expected winter survival + 40% Precision Index. ${esc(coachRead())}</p>`,
     buttons: [{ label: "❄️ See the scorecard", cls: "btn", onClick: () => { S.unlocked["tab-winter"] = true; showTab("tab-winter"); } }, { label: "↺ Start a new year", cls: "btn go", onClick: () => resetYear(true) }], wide: true
   });
-  coachSay(`Season complete. Expected winter survival: ${Math.round(sc.rate * 100)} percent. Rank: ${sc.rank[0].replace(/^\S+\s/, "")}. ${sc.rank[1]}`);
+  coachSay(`Season complete. Expected winter survival: ${Math.round(sc.rate * 100)} percent. Precision Index: ${sc.pi == null ? "none" : Math.round(sc.pi)}. Rank: ${sc.rank[0].replace(/^\S+\s/, "")}. ${sc.rank[1]}`);
 }
 
 /* ---------- 13. Renderers ---------- */
@@ -1818,6 +1911,7 @@ function renderHeader() {
   const jars = Object.values(S.jars).reduce((s, j) => s + j.count, 0), bulk = S.lots.reduce((s, l) => s + l.lbs, 0);
   $("#hdrHoney").textContent = `${jars} jars · ${f0(bulk)}lb`;
   $("#hdrCash").textContent = money(S.cash);
+  const pi = precisionIndex(); $("#hdrPrec").textContent = pi == null ? "—" : Math.round(pi);
   $("#btnNext").disabled = S.ended || !S.started;
   $("#btnFps").textContent = S.settings.fps === 60 ? "60FPS Ultra" : "30FPS Eco";
   setMute(S.settings.mute);
@@ -1852,12 +1946,14 @@ function renderCoach() {
 function runFix(h, iss) {
   if (!iss || !iss.act) { selectHive(h.id); showTab("tab-deepdive"); return; }
   const a = iss.act;
+  if (a.case) { caseOp(a.case, a.op); return; }
   selectHive(h.id, true);
   if (a.tab) { showTab(a.tab); if (a.sub) setDDSub(a.sub); if (a.tab === "tab-vsh") coachSay(`${h.name} needs a new queen. Use the Requeen panel on the right.`); return; }
   guardedAction(h, a.a);
 }
 
 /* ----- Tab 1: Apiary ----- */
+const STEP_HINT = { dx: ["diagnose", "🔎 Precision step: DIAGNOSE. An alert says what changed, not why. Check two data streams before naming the cause."], act: ["target", "🎯 Precision step: ACT. Fix the diagnosed cause on this colony only, when the weather allows."], verify: ["verify", "✔️ Precision step: VERIFY. A week has passed. Check that the data moved."], monitor: ["minimal", "📝 False alarm confirmed. The precision move is to log it and leave the hive closed."] };
 function renderApiary() {
   const pr = fleetPriorities(1), sa = seasonalAdvice();
   const top = pr[0];
@@ -1865,13 +1961,13 @@ function renderApiary() {
     <div style="font-size:1.8rem">${top ? (top.i.sev >= 2 ? "🎯" : "👉") : sa.ic}</div>
     <div class="flex-1" style="min-width:220px"><div class="sub" style="color:var(--honey2);font-weight:700;letter-spacing:.05em">START HERE · WEEK ${S.week}</div>
       <div class="font-bold">${top ? `${esc(top.h.name)} — ${esc(top.i.label)}` : "Nothing urgent this week."}</div>
-      <div class="sub">${top ? esc(top.i.why) + " · " : ""}${esc(sa.t)}</div></div>
+      <div class="sub">${top ? esc(top.i.why) + " · " : ""}${esc(sa.t)}</div>${top && top.i.act && top.i.act.case && STEP_HINT[top.i.act.op] && levelOf(STEP_HINT[top.i.act.op][0]) !== "ind" ? `<div class="text-xs mt-1" style="color:var(--honey2)">${STEP_HINT[top.i.act.op][1]}</div>` : ""}</div>
     ${top && top.i.act ? `<button class="btn go" data-fix="${top.h.id}">${esc(top.i.act.label)} →</button>` : `<button class="btn go" data-act="next">Next Week ⏭</button>`}
     <button class="btn" data-act="prio">🔊 What should I do?</button></div>`;
   // Selected summary
-  const h = S.hives[S.selected], iss = hiveIssues(h), d = diagnose(h), sev = iss.length ? iss[0].sev : 0;
+  const h = S.hives[S.selected], iss = visibleIssues(h), d = diagnose(h), sev = iss.length ? iss[0].sev : 0, hidden = alertStageOpen(h);
   $("#selSummary").innerHTML = `<div class="flex items-start gap-2 flex-wrap"><h3 style="margin:0;flex:1">🐝 ${esc(h.name)}</h3>${statusPill(sev)}</div>
-    <p class="mt-2"><b>Verdict:</b> ${esc(d.v)}. <span class="sub">${esc(d.proves)}</span></p>
+    <p class="mt-2"><b>Verdict:</b> ${hidden ? `<span style="color:#fcd34d">🔒 Hidden until you diagnose the open alert.</span> <span class="sub">That's your job, not mine.</span>` : `${esc(d.v)}. <span class="sub">${esc(d.proves)}</span>`}</p>
     ${iss.filter(i => i.sev < 3).length ? `<ul class="mt-2 text-sm" style="padding-left:1rem">${iss.slice(0, 4).map(i => `<li>${i.sev >= 2 ? "🔴" : "🟠"} <b>${esc(i.label)}</b> — ${esc(i.why)}</li>`).join("")}</ul>` : h.alive ? `<p class="sub mt-2">✅ Nothing to do. The best thing for a healthy colony is to leave it closed.</p>` : ""}
     <div class="flex flex-wrap gap-2 mt-3">${iss[0] && iss[0].act ? `<button class="btn go" data-fix="${h.id}">${esc(iss[0].act.label)}</button>` : ""}<button class="btn" data-open="${h.id}">🔬 Open in Telemetry</button><button class="btn" data-describe="${h.id}">🔊 Describe</button><button class="btn" data-listen="${h.id}">🎧 Listen</button></div>
     <details class="adv"><summary>All readings (${h.alive ? "15 sensor fields" : "final"})</summary>${readingsTable(h)}</details>`;
@@ -1894,19 +1990,20 @@ function renderApiary() {
     const s = hiveSev(x);
     if (ui.filter === "healthy") return s === 0;
     if (ui.filter === "attention") return s === 1;
-    if (ui.filter === "problem") return s >= 2 || (x.alive && x.mites > 3);
+    if (ui.filter === "problem") return s >= 2 || (x.alive && (miteKnown(x).v || 0) > 3 && miteKnown(x).src === "wash");
     return true;
   }).map(hiveCard).join("");
+  renderCaseBoard(); renderPrecisionPanel();
   $("#hiveGrid").innerHTML = cards || `<p class="sub">No colonies match this filter.</p>`;
   $("#fieldLog").innerHTML = S.log.length ? S.log.slice(0, 120).map(l => `<div class="py-1" style="border-bottom:1px solid #1b2640"><span class="mono sub">W${l.w}</span> ${l.kind === "bad" ? "🔴" : l.kind === "warn" ? "🟠" : l.kind === "ok" || l.kind === "money" ? "🟢" : "🔵"} ${esc(l.text)}</div>`).join("") : `<p class="sub">Nothing logged yet.</p>`;
-  $("#yardLegend").innerHTML = { forage: "Dots = foragers heading to the current bloom", thermal: "Bright = warm cluster/brood; size = population", risk: "Ring = mite wash (green ≤3%, red >6%); fill = VSH %" }[ui.yardView];
+  $("#yardLegend").innerHTML = { forage: "Dots = foragers heading to the current bloom", thermal: "Bright = warm cluster/brood; size = population", risk: "Ring = last mite wash (green ≤3%, red >6%, grey = stale or none); fill = VSH %" }[ui.yardView];
 }
 function hiveCard(h) {
-  const iss = hiveIssues(h), sev = iss.length ? iss[0].sev : 0, top = iss[0];
+  const iss = visibleIssues(h), sev = iss.length ? iss[0].sev : 0, top = iss[0], mk = miteKnown(h);
   return `<div class="hcard s${sev} ${h.id === S.selected ? "sel" : ""}" data-hive="${h.id}" tabindex="0" role="button" aria-label="${esc(h.name)}">
     <div class="flex justify-between items-center gap-1"><span class="nm">${esc(h.name)}</span><span>${h.alive ? (h.mouseGuard ? "🐭" : "") + (h.vent ? "" : "💧") + (h.oilTrap ? "🛢️" : "") + (h.supers ? "📦" + h.supers : "") : "☠"}</span></div>
     <div class="row"><span>Weight</span><b>${f1(h.weight)} lb <span style="color:${h.delta >= 0 ? "#86efac" : "#fca5a5"}">${h.delta >= 0 ? "▲" : "▼"}${f1(Math.abs(h.delta))}</span></b></div>
-    <div class="row"><span>Stores · Mites</span><b>${f0(h.stores)} lb · <span style="color:${h.mites > 6 ? "#fca5a5" : h.mites > 3 ? "#fcd34d" : "#86efac"}">${f1(h.mites)}%</span></b></div>
+    <div class="row"><span>Stores · Last wash</span><b>${f0(h.stores)} lb · <span style="color:${mk.src !== "wash" ? "#94a3b8" : mk.v > 6 ? "#fca5a5" : mk.v > 3 ? "#fcd34d" : "#86efac"}" title="${esc(mk.txt)}">${mk.v == null ? "—" : f1(mk.v) + "%"}${mk.src === "stale" ? "?" : ""}</span></b></div>
     <div class="issue">${top ? (top.sev >= 3 ? "☠ " + esc(h.cause || "Dead") : (top.sev >= 2 ? "🔴 " : "🟠 ") + esc(top.label)) : `<span style="color:#86efac">✓ Healthy — leave it closed</span>`}</div>
     ${top && top.act && h.alive ? `<button class="btn sm go" data-fix="${h.id}">${esc(top.act.label)}</button>` : `<button class="btn sm" data-open="${h.id}">View details</button>`}
   </div>`;
@@ -1916,7 +2013,7 @@ function readingsTable(h) {
   const rows = [
     ["Weight / weekly Δ", `${f1(h.weight)} lb / ${h.delta >= 0 ? "+" : ""}${f1(h.delta)} lb`], ["Honey stores (brood boxes)", `${f1(h.stores)} lb`], ["Super honey", `${f1(h.superHoney)} lb in ${h.supers} super(s)`],
     ["5-min core brood temp", `${f1(h.temp)} °F`], ["Acoustic peak", `${f0(h.hz)} Hz · ${f0(h.db)} dB`], ["Internal RH", `${f0(h.rh)} %`],
-    ["Varroa mite wash", `${f1(h.mites)} %`], ["VSH genetic score", `${h.vsh} %${h.hyg != null ? ` (assay ${h.hyg}%)` : ""}`], ["Queen", `${q.line}, ${q.age} yr — ${{ laying: "laying", failing: h.knownFailing ? "failing" : "laying", droneLaying: "drone-laying", queenless: "none", virgin: "virgin (unmated)" }[q.state]}`],
+    ["Varroa mite wash (last)", miteKnown(h).txt], ["VSH genetic score", `${h.vsh} %${h.hyg != null ? ` (assay ${h.hyg}%)` : ""}`], ["Queen", `${q.line}, ${q.age} yr — ${{ laying: "laying", failing: h.knownFailing ? "failing" : "laying", droneLaying: "drone-laying", queenless: "none", virgin: "virgin (unmated)" }[q.state]}`],
     ["Population", `${f1(h.pop)} frames of bees`], ["Mouse guard", h.mouseGuard ? "On" : "Off"], ["Propolis envelope", `${f0(h.propolis)} %`],
     ["Upper quilt vent", h.vent ? "Open" : "Closed"], ["Small hive beetles", f0(h.shb)], ["Comb congestion", `${f0(h.congestion)} %`],
     ["Configuration (target)", `${cfg.short} (${CONFIGS[h.targetCfg].short})`], ["Vigor", `${f0(h.vigor)}/100`]
@@ -1931,7 +2028,7 @@ function renderDeepdive() {
   if (sel.options.length !== 15) sel.innerHTML = S.hives.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
   sel.value = S.selected;
   $$("#ddHive option").forEach((o, i) => { const x = S.hives[i]; o.textContent = `${x.alive ? ["🟢", "🟠", "🔴", "⚫"][hiveSev(x)] : "⚫"} ${x.name}`; });
-  const iss = hiveIssues(h);
+  const iss = visibleIssues(h);
   $("#ddStatus").innerHTML = `${statusPill(iss.length ? iss[0].sev : 0)} <span class="ml-1">${iss.length ? esc(iss[0].label) : "No problems detected"}</span> <span class="sub">· openings this week: <b>${h.openings}/3</b></span>`;
   if (ui.ddSub === "observe") { renderTelemetryCharts(h); renderSynth(h); }
   if (ui.ddSub === "inspect") { renderInspect(h); renderVoiceLog(h); }
@@ -2003,6 +2100,8 @@ function renderSynth(h) {
   ];
   $("#synthMatrix").innerHTML = cards.map(c => `<div class="card" style="padding:.6rem;background:var(--panel2)"><div class="flex justify-between"><b>${c[0]} ${c[1]}</b></div><div class="mono mt-1" style="font-size:.82rem">${esc(c[2])}</div><div class="sub mt-1">✔ Tells you: ${esc(c[3])}</div><div class="sub" style="color:#fca5a5">✖ Blind spot: ${esc(c[4])}</div></div>`).join("");
   const d = diagnose(h);
+  const openAlert = (S.cases || []).find(c => c.h === h.id && c.stage === "alert");
+  if (openAlert) { $("#synthVerdict").innerHTML = `<div class="card" style="border-color:var(--warn)">${methodStrip(2)}<b>🔒 Combined verdict hidden: open alert "${esc(alertOf(openAlert))}"</b><p class="sub mt-1">Read the six streams above and decide for yourself what's wrong. That's the skill this game trains. Argo shows its verdict after you diagnose.</p><button class="btn go mt-2" data-cop="${openAlert.id}:dx">🔎 Diagnose this alert</button></div>`; return; }
   $("#synthVerdict").innerHTML = `<div class="card" style="border-color:${{ bad: "var(--bad)", warn: "var(--warn)", ok: "var(--ok)", info: "var(--info)" }[d.c]}"><div class="flex flex-wrap gap-2 items-center"><b style="font-size:1rem">🧠 Combined verdict: ${esc(d.v)}</b><span class="pill info">Confidence ${Math.round(clamp(S.sync, 60, 99))}%</span><button class="btn sm ml-auto" data-say="${esc(`Combined verdict: ${d.v}. ${d.proves} ${d.ruled}`)}">🔊 Explain</button></div>
     <p class="mt-1"><b>Proven by:</b> ${esc(d.proves)}</p><p class="sub"><b>Look-alike ruled out:</b> ${esc(d.ruled)}</p></div>`;
 }
@@ -2052,14 +2151,15 @@ function renderVoiceLog(h) {
     <div class="flex flex-col gap-2 mt-3">${h.notes.length ? h.notes.slice(0, 6).map(n => `<div class="prio" style="flex-direction:column"><div><span class="mono sub">W${n.w}</span> “${esc(n.text)}”</div><div class="flex flex-wrap gap-1">${n.tags.map(t => `<span class="pill">${t}</span>`).join("")}</div>${noteAgreement(h, n.tags).map(a => `<div class="sub" style="color:${{ ok: "#86efac", bad: "#fca5a5", warn: "#fcd34d", info: "#7dd3fc" }[a[0]]}">${esc(a[1])}</div>`).join("")}</div>`).join("") : `<p class="sub">No notes yet for this colony.</p>`}</div>`;
 }
 function renderAct(h) {
-  const iss = hiveIssues(h).filter(i => i.sev < 3);
+  const iss = visibleIssues(h).filter(i => i.sev < 3);
   $("#actAdvice").innerHTML = `<h3>🎯 Recommended for ${esc(h.name)}</h3>${!h.alive ? `<p class="sub">Dead colony — no actions.</p>` : iss.length ? `<div class="flex flex-col gap-2">${iss.slice(0, 3).map(i => `<div class="prio"><span class="ic">${i.sev >= 2 ? "🔴" : "🟠"}</span><span class="tx"><b>${esc(i.label)}</b><br><span class="sub">${esc(i.why)}</span></span>${i.act ? `<button class="btn sm go" data-fixissue="${i.key}">${esc(i.act.label)}</button>` : ""}</div>`).join("")}</div>` : `<p class="sub">✅ Nothing needed. Unneeded treatments cost money and stress the bees.</p>`}
+    <p class="sub mt-2">🎯 Precision rule: treat on data, not the calendar. Mites are only known from a wash (last: <b>${esc(miteKnown(h).txt)}</b>); the 3% threshold is your trigger.</p>
     <p class="sub mt-2">Traffic lights below are for <b>this week's</b> weather (T_max ${f1(S.wx.tmax)}°F, avg high ${f1(S.wx.tmaxAvg)}°F) and this colony.</p>`;
-  const order = ["formic", "oav", "apiguard", "norroa", "syrup", "fondant", "guard", "super", "split", "harvest"];
+  const order = ["wash", "formic", "oav", "apiguard", "norroa", "syrup", "fondant", "guard", "reducer", "super", "split", "harvest"];
   $("#ipmGrid").innerHTML = order.map(a => {
     const A = ACTIONS[a], r = h.alive ? actionRisk(h, a) : { block: true, msg: "Dead colony." };
     const light = !r ? ["🟢", "Good timing", "ok"] : r.block ? ["⛔", "Not possible now", "dead"] : r.soft ? ["🟡", "Works poorly now", "warn"] : ["🔴", "Harmful now", "bad"];
-    const label = a === "guard" ? (h.mouseGuard ? "Remove guard" : "Install guard") : "Apply";
+    const label = a === "guard" ? (h.mouseGuard ? "Remove guard" : "Install guard") : a === "reducer" ? (h.reducer ? "Remove reducer" : "Install reducer") : a === "wash" ? "Take a sample" : "Apply";
     return `<div class="card flex flex-col gap-1" style="background:var(--panel2)">
       <div class="flex items-center gap-2"><span style="font-size:1.3rem">${A.icon}</span><b class="flex-1">${T(A.term, A.name)}</b><span class="mono sub">${A.cost ? money(A.cost) : a === "split" ? "+$180" : "free"}</span></div>
       <div class="sub">📅 ${esc(A.when)}</div>
@@ -2208,7 +2308,7 @@ function renderVSH() {
   const cand = S.hives.filter(x => x.alive).map(x => ({ x, p: (x.queen.state === "queenless" ? 100 : x.queen.state === "droneLaying" ? 90 : x.queen.state === "failing" && x.knownFailing ? 70 : 0) + (x.queen.age >= 2 ? 25 : 0) + (100 - x.vsh) / 4 })).sort((a, b) => b.p - a.p).slice(0, 8);
   const buyOk = S.week >= 12 && S.week <= 40;
   $("#requeenPanel").innerHTML = `<h3>👑 Requeen Colonies</h3><p class="sub mb-2">Highest priority first. A new queen fixes queen problems and raises VSH. ${buyOk ? "" : "Commercial queens ship Weeks 12–40 only."}</p>
-    ${cand.map(c => { const x = c.x, q = x.queen; const tag = q.state === "queenless" ? `<span class="pill bad">queenless</span>` : q.state === "droneLaying" ? `<span class="pill bad">drone layer</span>` : q.state === "failing" && x.knownFailing ? `<span class="pill warn">failing</span>` : q.age >= 2 ? `<span class="pill warn">${q.age}-yr queen</span>` : `<span class="pill">VSH ${x.vsh}%</span>`;
+    ${cand.map(c => { const x = c.x, q = x.queen; const tag = alertStageOpen(x) ? `<span class="pill warn">open alert: diagnose first</span>` : q.state === "queenless" ? `<span class="pill bad">queenless</span>` : q.state === "droneLaying" ? `<span class="pill bad">drone layer</span>` : q.state === "failing" && x.knownFailing ? `<span class="pill warn">failing</span>` : q.age >= 2 ? `<span class="pill warn">${q.age}-yr queen</span>` : `<span class="pill">VSH ${x.vsh}%</span>`;
       return `<div class="flex items-center gap-1 text-sm py-1 flex-wrap" style="border-bottom:1px solid #1b2640"><span class="flex-1">${esc(x.short)} ${tag}</span><button class="btn sm go" data-requeen="${x.id}" ${S.queensReady.length ? "" : "disabled"}>Lab queen</button><button class="btn sm" data-buyqueen="${x.id}" ${buyOk ? "" : "disabled"}>Buy $55</button></div>`; }).join("")}`;
   const live = S.hives.filter(x => x.alive), avg = live.length ? live.reduce((s, x) => s + x.vsh, 0) / live.length : 0;
   $("#vshFleet").innerHTML = `<h3>🧬 Apiary-wide VSH: <span class="mono" style="color:var(--honey2)">${f0(avg)}%</span> <span class="sub">— higher VSH = slower mite growth (≥50% counts on the winter scorecard)</span></h3>
@@ -2217,6 +2317,7 @@ function renderVSH() {
 function requeen(h, q, bought) {
   if (!h.alive) return;
   if (bought) { if (S.cash < 55) { toast("Not enough cash ($55).", "bad"); return; } S.cash -= 55; }
+  precisionOnAction(h, "requeen", null);
   h.queen = { line: q.line, age: 0, state: "laying", stateWeeks: 0 };
   h.vsh = Math.round(0.35 * h.vsh + 0.65 * q.vsh); h.broodBreak = 2; h.knownFailing = false; h.crisisWeek = -9;
   const msg = `${h.name} requeened with a ${q.line} queen (VSH now ${h.vsh}%).`;
@@ -2291,15 +2392,600 @@ function renderWinter() {
     `<div class="kpi" style="grid-column:span 2;border-color:var(--honey)"><div class="lab">${S.ended ? "FINAL" : "Projected"} Beekeeper Rank</div><div class="val" style="font-family:Inter;font-size:1.2rem">${sc.rank[0]}</div><div class="hint">${esc(sc.rank[1])}</div></div>`,
     box("Expected survival", `${Math.round(sc.rate * 100)}%`, `≈ ${f1(sc.expected)} of 15 colonies`),
     box("Stores ≥ 65 lb", `${cnt("stores")}/${live.length}`, `avg ${f0(live.reduce((s, h) => s + h.stores, 0) / n)} lb`),
-    box("Mite wash ≤ 3.0%", `${cnt("mites")}/${live.length}`, `avg ${f1(live.reduce((s, h) => s + h.mites, 0) / n)}%`),
+    box("Mite wash ≤ 3.0%", `${cnt("mites")}/${live.length}`, S.ended ? `avg ${f1(live.reduce((s, h) => s + h.mites, 0) / n)}% (final audit)` : `${live.filter(h => miteKnown(h).src === "wash").length} with a wash in the last 8 wks`),
+    box("Precision Index", sc.pi == null ? "—" : Math.round(sc.pi), "40% of your rank"),
     box("VSH ≥ 50%", `${cnt("vsh")}/${live.length}`, `avg ${f0(live.reduce((s, h) => s + h.vsh, 0) / n)}%`),
     box("Mouse guards on", `${cnt("guard")}/${live.length}`, S.week < 39 ? "Due by Week 39" : "Deadline passed")
   ].join("");
   const c = ok => `style="color:${ok ? "#86efac" : "#fca5a5"}"`;
-  $("#winterTable").innerHTML = `<p class="sub mb-2">${S.ended ? "Final audit at Week 52." : `Live projection at Week ${S.week}. It becomes final at Week 52.`} Red = will hurt survival. Click a row to fix that colony.</p>
+  $("#winterTable").innerHTML = `<p class="sub mb-2">${S.ended ? "Final audit at Week 52 (true mite counts)." : `Live projection at Week ${S.week}, from what your data shows. Stale mite washes count against you. It becomes final at Week 52.`} Red = will hurt survival. Click a row to fix that colony.</p>
     <table class="tbl"><tr><th>Colony</th><th>Stores</th><th>Mites</th><th>VSH</th><th>Guard</th><th>Vent</th><th>Queen</th><th>Odds</th><th>Verdict</th></tr>
     ${sc.rows.map(r => { const h = r.h; if (!h.alive) return `<tr><td>☠ ${esc(h.name)}</td><td colspan="7" class="sub">${esc(h.cause)}</td><td><span class="pill dead">Lost</span></td></tr>`;
-      return `<tr data-hive="${h.id}" style="cursor:pointer"><td>${esc(h.name)}</td><td class="mono" ${c(r.pass.stores)}>${f0(h.stores)} lb</td><td class="mono" ${c(r.pass.mites)}>${f1(h.mites)}%</td><td class="mono" ${c(r.pass.vsh)}>${h.vsh}%</td><td ${c(r.pass.guard)}>${h.mouseGuard ? "✔" : "✖"}</td><td ${c(h.vent)}>${h.vent ? "open" : "closed"}</td><td ${c(!["queenless", "droneLaying"].includes(h.queen.state))}>${{ laying: "OK", failing: "OK", virgin: "virgin", queenless: "none", droneLaying: "drone" }[h.queen.state]}</td><td class="mono">${Math.round(r.odds * 100)}%</td><td>${r.odds >= 0.85 ? `<span class="pill ok">Survives</span>` : r.odds >= 0.5 ? `<span class="pill warn">At risk</span>` : `<span class="pill bad">Likely lost</span>`}</td></tr>`; }).join("")}</table>`;
+      return `<tr data-hive="${h.id}" style="cursor:pointer"><td>${esc(h.name)}</td><td class="mono" ${c(r.pass.stores)}>${f0(h.stores)} lb</td><td class="mono" ${c(r.pass.mites)}>${S.ended ? f1(h.mites) + "%" : esc(miteKnown(h).txt)}</td><td class="mono" ${c(r.pass.vsh)}>${h.vsh}%</td><td ${c(r.pass.guard)}>${h.mouseGuard ? "✔" : "✖"}</td><td ${c(h.vent)}>${h.vent ? "open" : "closed"}</td><td ${c(!["queenless", "droneLaying"].includes(h.queen.state))}>${{ laying: "OK", failing: "OK", virgin: "virgin", queenless: "none", droneLaying: "drone" }[h.queen.state]}</td><td class="mono">${Math.round(r.odds * 100)}%</td><td>${r.odds >= 0.85 ? `<span class="pill ok">Survives</span>` : r.odds >= 0.5 ? `<span class="pill warn">At risk</span>` : `<span class="pill bad">Likely lost</span>`}</td></tr>`; }).join("")}</table>`;
+}
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   19 · THE PRECISION METHOD — Monitor → Alert → Diagnose → Act → Verify
+   Sensors raise ALERTS (what changed). The player DIAGNOSES the cause from
+   the data streams, ACTS on that colony only, then VERIFIES the data moved.
+   An adaptive skill model grades six habits and fades or restores help.
+   ===================================================================== */
+const METHOD = [["📡", "Monitor", "Sensors watch 24/7; you add a mite wash about every 6 weeks in season."],
+  ["🚨", "Alert", "A stream leaves its normal band. An alert says WHAT changed, not WHY, and some alerts are false alarms."],
+  ["🔎", "Diagnose", "Cross-check at least two streams and rule out the look-alikes. Open the hive only if the sensors can't decide."],
+  ["🎯", "Act", "Fix only the colony and the cause you found, when the weather allows it."],
+  ["✔️", "Verify", "A week later, check that the data actually moved. If it didn't, the fix didn't work."]];
+function methodStrip(i) {
+  return `<div class="mstrip" aria-label="Precision method">${METHOD.map((m, k) => `<span class="ms ${k < i ? "done" : k === i ? "cur" : ""}" title="${esc(m[2])}">${m[0]} ${m[1]}</span>`).join('<span class="msa">→</span>')}</div>`;
+}
+
+/* ---------- The six precision habits the game learns about the player ---------- */
+const SKILLS = {
+  monitor: ["📡", "Monitor", "Keep the data fresh: a mite wash on each colony about every 6 weeks in season, and sensors synced.", "Wash the colonies whose mite data is stale (the 🧫 Mite wash item), and force a cloud sync when sensor correlation drops."],
+  diagnose: ["🔎", "Diagnose", "Name the cause only after checking at least two streams and ruling out look-alikes.", "Before you pick a cause, turn on two or more data streams in the Diagnose window and read what each one rules out."],
+  target: ["🎯", "Target", "Treat only the colony and the cause the data shows. No blanket treatments.", "Only treat a colony whose wash is above 3%, and pick the action that fixes the diagnosed cause."],
+  timing: ["⏱️", "Timing", "Act within a week of an alert, and only when the weather suits the treatment.", "Check this week's T_max and brood state before treating, and don't let alerts sit for weeks."],
+  minimal: ["🤲", "Minimal disturbance", "Open hives only when the sensors can't answer, never in the cold, never more than 3 times a week.", "Let the sensors answer first. Open a hive only when the confidence meter is low, and never below 50°F."],
+  verify: ["✔️", "Verify", "A week after acting, check that the numbers moved.", "One week after every fix, press Verify on the case board to see whether it worked."]
+};
+const LVL = { guided: ["Guided", "warn", "Argo shows the best stream, explains every reading and marks the best action."], hints: ["Hints", "info", "Argo explains readings but no longer marks the answer."], ind: ["Independent", "ok", "Raw data only. Argo stays quiet unless you ask."] };
+const LVL_RANK = { guided: 0, hints: 1, ind: 2 };
+function defaultSkills() { const o = {}; Object.keys(SKILLS).forEach(k => o[k] = { s: 0, n: 0, lvl: "guided" }); return o; }
+function skillPct(k) { const x = S.skills && S.skills[k]; return x && x.n ? x.s / x.n : null; }
+function levelOf(k) {
+  if (S.mode === "expert") return "ind";
+  const x = S.skills && S.skills[k]; if (!x || x.n < 3) return "guided";
+  const p = x.s / x.n; return p < 0.55 ? "guided" : p < 0.8 ? "hints" : "ind";
+}
+function skillAdd(k, v, why, h) {
+  if (!S.skills) S.skills = defaultSkills();
+  const x = S.skills[k], before = levelOf(k);
+  x.s += v; x.n++;
+  if (x.n > 12) { x.s *= 12 / x.n; x.n = 12; }   // recent habits count most: the model keeps learning
+  const after = levelOf(k); x.lvl = after;
+  S.weekPrec = S.weekPrec || []; S.weekPrec.push({ k, v, why, h: h ? h.short : null, w: S.week });
+  if (S.weekPrec.length > 60) S.weekPrec.shift();
+  if (S.quietPrec) return;
+  toast(`${SKILLS[k][0]} ${SKILLS[k][1]} ${v >= 0.75 ? "✓" : v >= 0.4 ? "≈" : "✗"} ${why}`, v >= 0.75 ? "ok" : v >= 0.4 ? "info" : "warn");
+  if (before !== after && S.mode !== "expert") {
+    const up = LVL_RANK[after] > LVL_RANK[before];
+    setTimeout(() => coachSay(up ? `Level up: your ${SKILLS[k][1].toLowerCase()} habit is now ${LVL[after][0]}. I've noticed, so I'll give you less help with it from now on.` : `Your ${SKILLS[k][1].toLowerCase()} habit slipped to ${LVL[after][0]}. I'll give you more guidance on it again. ${SKILLS[k][3]}`), 600);
+  }
+}
+function precisionIndex() {
+  const ks = Object.keys(SKILLS).filter(k => S.skills && S.skills[k].n > 0);
+  if (!ks.length) return null;
+  return ks.reduce((s, k) => s + skillPct(k), 0) / ks.length * 100;
+}
+function weakestSkill() {
+  const ks = Object.keys(SKILLS).filter(k => S.skills && S.skills[k].n > 0);
+  if (!ks.length) return null;
+  return ks.sort((a, b) => skillPct(a) - skillPct(b))[0];
+}
+function coachRead() {
+  const seen = Object.keys(SKILLS).filter(k => S.skills && S.skills[k].n > 0);
+  if (!seen.length) return "I'm still learning how you work. Diagnose your first alert on the case board and I'll start tailoring my help to you.";
+  const sorted = seen.slice().sort((a, b) => skillPct(b) - skillPct(a)), best = sorted[0], worst = sorted[sorted.length - 1];
+  const pc = k => Math.round(skillPct(k) * 100);
+  let s = `Your strongest habit is ${SKILLS[best][1].toLowerCase()} (${pc(best)}%).`;
+  if (worst !== best) s += ` The one to work on is ${SKILLS[worst][1].toLowerCase()} (${pc(worst)}%). ${SKILLS[worst][3]}`;
+  const ind = Object.keys(SKILLS).filter(k => levelOf(k) === "ind"), unseen = Object.keys(SKILLS).filter(k => !S.skills[k].n);
+  if (S.mode === "expert") s += " Expert mode: I'm giving you raw data only.";
+  else if (ind.length) s += ` I've stepped back on ${ind.map(k => SKILLS[k][1].toLowerCase()).join(", ")}.`;
+  if (unseen.length) s += ` I haven't seen you ${unseen.map(k => ({ monitor: "take a mite wash", diagnose: "diagnose an alert", target: "treat a colony", timing: "time a treatment", minimal: "open a hive", verify: "verify a fix" }[k])).join(" or ")} yet.`;
+  return s;
+}
+
+/* ---------- Mite data is SAMPLED, not sensed: only a wash tells the truth ---------- */
+function washLabel(w) { return w <= 0 ? "last Dec" : "W" + w; }
+function recordWash(h) { h.wash = { w: S.week, v: +h.mites.toFixed(1) }; }
+function miteKnown(h) {
+  if (!h.wash) return { v: null, src: "none", txt: "no wash yet" };
+  const age = S.week - h.wash.w;
+  if (age <= 8) return { v: h.wash.v, src: "wash", txt: `${f1(h.wash.v)}% (wash ${washLabel(h.wash.w)})`, age };
+  return { v: h.wash.v, src: "stale", txt: `${f1(h.wash.v)}%? (stale, ${washLabel(h.wash.w)})`, age };
+}
+
+/* ---------- Look-alike causes (diagnosis options) and how each one shows in the data ---------- */
+const LOOK = {
+  starve: ["Starvation risk: stores nearly gone", "Starvation shows on the scale: weight close to the empty-box tare, with a live hum on the microphone."],
+  vent: ["Condensation: quilt vent closed", "Condensation only happens in the cold: humidity above 85% in a cold week, with the cluster heating normally."],
+  mites: ["Varroa mites / deformed wing virus", "Varroa shows as deformed wings on the camera and a mite wash above 3%."],
+  swarm: ["Swarm preparations", "A swarm-bound colony pipes at 480 Hz, is heavy and crowded, and still has its 94°F brood lock."],
+  congestion: ["Honey-bound: out of room", "Congestion shows as fast weight gain during a flow, with a normal 250 Hz hum and no piping yet."],
+  queenless: ["Queenless colony", "A queenless colony roars at 310–330 Hz and loses the 94°F brood lock."],
+  dronelaying: ["Drone-laying queen", "A drone layer warbles near 290 Hz and the camera sees lots of drones."],
+  robbing: ["Robbing by other colonies", "Robbing shows fighting at the entrance and a sudden weight loss during a dearth."],
+  shb: ["Small hive beetle build-up", "Beetles are counted by the entrance camera in hot weather."],
+  curing: ["Nectar curing: no problem", "Curing raises humidity at night in WARM weather while the weight is rising, then it drops by day."],
+  probe: ["Probe displaced: brood nest moved", "A displaced probe means ONE probe drops while the other stays near 94°F, and the hum stays content."],
+  orientation: ["Orientation flights: no problem", "Orientation flights are a short afternoon cloud of bees facing the hive, with no weight loss."],
+  deadout: ["Dead-out", "A dead colony is silent, its temperature tracks the outside air, and its weight stops changing."],
+  drift: ["Scale or sensor error", "A sensor error shows on ONE stream only; every other stream would look normal."],
+  cold: ["Normal cold stress", "Cold stress cools the cluster, but humidity stays below 75%."],
+  chalk: ["Chalkbrood fungus", "Chalkbrood comes with damp, chilled brood and chalky mummies at the entrance, not deformed wings."],
+  pesticide: ["Pesticide kill", "A pesticide kill leaves piles of dead bees at the entrance and a sudden population crash."],
+  flow: ["Just a strong nectar flow", "A normal flow gains weight without overcrowding: comb space would be below 65%."],
+  heat: ["Heat stress / bearding", "Heat stress happens on very hot days and fades when it cools; there's no steady crowding."],
+  chill: ["Chilled brood", "Chilled brood follows a cold snap or an opening in the cold, and ALL probes drop, not just one."],
+  moth: ["Wax moth", "Wax moths attack weak colonies and leave webbing; the camera sees moths at dusk, not beetles."]
+};
+const DXS = { weight: ["⚖️", "Scale"], temp: ["🌡️", "Brood temp"], acoustic: ["🎧", "Acoustic"], cv: ["📷", "Entrance camera"], rh: ["💧", "Humidity"], gdd: ["⛅", "Weather & bloom"] };
+
+/* ---------- Case definitions: what the sensors show, what fixes it, how to verify ---------- */
+const CASES = {
+  starve: {
+    alert: "Low-weight alert", sev: 2,
+    sym: h => `The scale reads ${f1(h.weight)} lb: only about ${f0(h.stores)} lb of food above the empty-hive tare, in a cold week.`,
+    ev: { weight: ["Close to the empty-box tare and dropping: food is the problem", 35], acoustic: ["A faint live hum: the bees are alive, so it is not a dead-out", 25], temp: ["The cluster still makes heat (rules out a dead-out)", 10], cv: ["No fighting at the entrance (rules out robbing)", 15], rh: ["Humidity normal: not a moisture problem", 5], gdd: ["Cold: no forage, and liquid feed is unsafe", 10] },
+    look: ["deadout", "robbing", "drift"], acts: ["fondant"], wrong: ["syrup", "vent"],
+    metric: h => `${f1(h.stores)} lb of stores`, ok: h => h.stores >= 20 || !isCold(S.wx),
+    insp: () => "Only two thin frames of honey left. The cluster is touching empty comb.",
+    fix: "Feed Winter Fondant above the cluster.", why: "In the cold, bees can't fly or process liquid syrup. Solid fondant above the cluster is the safe emergency food."
+  },
+  vent: {
+    alert: "High-humidity alert", sev: 2,
+    sym: h => `Internal humidity is ${f0(h.rh)}% in a cold week. A healthy winter cluster stays below 75%.`,
+    ev: { rh: ["Above 85% in the cold: water is condensing on the lid", 35], gdd: ["A cold week: no nectar is being cured, so the moisture isn't from honey", 20], temp: ["The cluster is heating normally (not cold stress)", 10], acoustic: ["Normal winter hum: colony alive", 10], weight: ["Normal slow winter loss: not starving", 10], cv: ["Quiet entrance: nothing unusual", 5] },
+    look: ["curing", "cold", "drift"], acts: ["vent"], wrong: ["fondant", "syrup"],
+    metric: h => `${f0(h.rh)}% humidity, vent ${h.vent ? "open" : "closed"}`, ok: h => h.vent && h.rh < 85,
+    insp: () => "Water droplets on the inner cover are dripping onto the cluster. The upper quilt vent is shut.",
+    fix: "Open the upper quilt vent.", why: "Wet bees die of cold. An open quilt vent lets the moist air out while the quilt keeps the heat in."
+  },
+  mites: {
+    alert: c => c.src === "wash" ? "Mite wash over threshold" : "Deformed-wing alert", sev: 2,
+    sym: (h, c) => c.src === "wash" ? `Mite wash: ${f1(h.wash ? h.wash.v : h.mites)}% (the threshold is 3%).` : "The entrance camera flagged bees with crumpled, deformed wings this week.",
+    read: h => ({ cv: `deformed-wing bees seen: ${Math.max(1, Math.round((h.mites - 2) * 2))}` }),
+    ev: { cv: ["Deformed wings mean deformed wing virus, which Varroa mites spread", 30], acoustic: ["Normal hum: the queen is fine (rules out a queen problem)", 15], rh: ["Normal humidity (chalkbrood needs damp, chilled brood)", 10], temp: ["Brood temperature wobbling slightly: sick brood", 10], weight: ["Weight normal: not starvation or robbing", 5], gdd: ["Mites climb fastest from midsummer as brood rearing shrinks", 10] },
+    look: ["chalk", "pesticide", "queenless"], acts: ["formic", "oav", "apiguard", "norroa"], wrong: ["syrup", "super"],
+    metric: h => h.wash ? `${f1(h.wash.v)}% mite wash (${washLabel(h.wash.w)})` : "no wash", ok: h => (h.wash && h.wash.w === S.week ? h.wash.v : h.mites) <= 3,
+    insp: h => `Alcohol wash of 300 bees: ${f1(h.mites)}% mites${h.mites > 3 ? ", above the 3% threshold" : ", below the threshold"}. A few bees with crumpled wings.`,
+    fix: "Choose a mite treatment that suits this week's temperature, brood and supers.", why: "Above 3%, the virus load climbs fast and the winter bees are born sick. The right product depends on temperature, brood and supers."
+  },
+  swarm: {
+    alert: "Acoustic alert: high-pitched tone", sev: 2,
+    sym: h => `The microphone picked up a ${f0(h.hz)} Hz tone. Weight ${f1(h.weight)} lb, comb space ${f0(h.congestion)}% used.`,
+    read: () => ({ cv: "bees bearding idle on the front, no fighting" }),
+    ev: { acoustic: ["480 Hz 'piping': queens signalling just before a swarm", 35], temp: ["Brood locked at 94°F: the queen is present (rules out queenless)", 15], cv: ["Bees idling on the front, no fighting (rules out robbing)", 15], weight: ["Heavy: the colony is crowded, not robbed", 15], gdd: ["Spring flow: peak swarm season", 10], rh: ["Humidity up from curing nectar: normal", 5] },
+    look: ["queenless", "orientation", "robbing"], acts: ["split", "super", "checker"], wrong: ["reducer", "syrup"],
+    metric: h => `${f0(h.hz)} Hz peak, ${f0(h.congestion)}% full`, ok: (h, c) => !h.swarmPrep && !(h.swarmedWeek >= c.actW),
+    primary: h => h.pop >= 10 && S.week >= 12 && S.week <= 30 ? "split" : "super",
+    insp: () => "Several capped swarm cells hang from the bottom bars of the frames.",
+    fix: "Give the colony room now: split it if it's strong, or add a super.", why: "Piping means swarm cells are capped. Without room or a split, half the bees leave next week."
+  },
+  congestion: {
+    alert: "Space alert", sev: 1,
+    sym: h => `Estimated comb space ${f0(h.congestion)}% used; weight ${h.delta >= 0 ? "up" : "down"} ${f1(Math.abs(h.delta))} lb this week.`,
+    ev: { weight: ["Rapid gain: nectar is filling the comb", 25], acoustic: ["Normal ~250 Hz hum, no 480 Hz piping yet (not swarming yet)", 20], cv: ["Heavy traffic, bees hanging around the entrance", 15], gdd: ["A nectar flow is on", 15], temp: ["Brood locked at 94°F: the queen is fine", 10], rh: ["Night humidity from curing nectar: normal", 5] },
+    look: ["swarm", "flow", "heat"], acts: ["super", "split", "checker"], wrong: ["reducer", "guard"],
+    metric: h => `${f0(h.congestion)}% of comb space used`, ok: h => h.congestion < 65,
+    primary: () => "super",
+    insp: () => "Every frame is packed with nectar and brood. The queen has nowhere left to lay.",
+    fix: "Add a honey super (or split) to give the colony room.", why: "A honey-bound colony runs out of laying space and starts swarm preparations within a week or two."
+  },
+  queenless: {
+    alert: "Acoustic alert: loud roar", sev: 2,
+    sym: h => `A loud ${f0(h.hz)} Hz roar, and the brood temperature is no longer locked at 94°F (${f1(h.temp)}°F).`,
+    read: () => ({ cv: "pollen loads low" }),
+    ev: { acoustic: ["A broad 310–330 Hz roar: the queenless 'mourning' sound", 30], temp: ["No 94°F brood lock: no brood is being raised", 25], cv: ["Low pollen intake: no larvae to feed", 15], weight: ["Slowly falling: the population is shrinking", 10], gdd: ["Normal weather: not heat stress", 5], rh: ["Normal", 3] },
+    look: ["swarm", "dronelaying", "robbing"], acts: ["requeen"], wrong: ["split", "syrup"],
+    metric: h => `${f0(h.hz)} Hz, queen ${{ laying: "laying", virgin: "virgin (mating)", queenless: "absent", droneLaying: "drone-laying", failing: "failing" }[h.queen.state]}`, ok: h => ["laying", "virgin"].includes(h.queen.state),
+    insp: () => "No eggs, no young larvae and no queen. The bees roar when the lid comes off.",
+    fix: "Requeen from the VSH Lab (a lab queen, or buy a mated queen).", why: "Without a queen the colony dwindles in weeks. A mated queen restarts brood straight away."
+  },
+  dronelaying: {
+    alert: "Acoustic alert: odd warble", sev: 2,
+    sym: h => `A warbling ${f0(h.hz)} Hz tone (not the usual 250 Hz hum) and ${f1(h.pop)} frames of bees, falling.`,
+    read: () => ({ cv: "drones make up about 40% of traffic" }),
+    ev: { acoustic: ["~290 Hz warble: neither a content hum nor a queenless roar", 25], cv: ["Lots of drones in the entrance traffic", 25], temp: ["Some brood warmth: there IS brood, just drone brood (rules out queenless)", 15], weight: ["Weight and population falling", 15], gdd: ["Normal weather", 3], rh: ["Normal", 3] },
+    look: ["queenless", "congestion", "mites"], acts: ["requeen"], wrong: ["super", "formic"],
+    metric: h => `${f0(h.hz)} Hz, queen ${h.queen.state === "laying" ? "laying" : h.queen.state}`, ok: h => ["laying", "virgin"].includes(h.queen.state),
+    insp: () => "Bullet-shaped drone cappings in worker comb, and several eggs per cell: a drone layer.",
+    fix: "Requeen. A drone-laying colony can't recover on its own.", why: "Only unfertilized drone eggs are being laid. No new workers means the colony dies out."
+  },
+  robbing: {
+    alert: "Weight-drop alert", sev: 2,
+    sym: h => `The scale dropped ${f1(Math.max(4, Math.abs(h.delta)))} lb in one week, during a nectar dearth.`,
+    read: () => ({ cv: "fighting at the entrance, wrestling pairs" }),
+    ev: { cv: ["Bees wrestling and fighting at the entrance", 35], weight: ["Sudden loss in a week with no nectar flow", 25], acoustic: ["Agitated, but no 480 Hz piping (rules out a swarm)", 15], gdd: ["Summer dearth: hungry robbers search for weak hives", 15], temp: ["Brood still locked: the queen is OK", 5], rh: ["Normal", 3] },
+    look: ["swarm", "starve", "orientation"], acts: ["reducer"], wrong: ["syrup", "super"],
+    metric: h => `entrance ${h.reducer ? "reduced" : "wide open"}, ${f1(h.stores)} lb stores`, ok: h => h.reducer,
+    insp: () => "Torn wax cappings and shredded comb near the entrance: robbers.",
+    fix: "Install an entrance reducer so the guard bees can defend.", why: "A small entrance lets a weak colony's guards hold the door. Feeding syrup now would only attract more robbers."
+  },
+  shb: {
+    alert: "Beetle-count alert", sev: 1,
+    sym: h => `The entrance camera counted ${f0(h.shb)} small hive beetles this week.`,
+    read: h => ({ cv: `beetles counted: ${f0(h.shb)}` }),
+    ev: { cv: ["Beetles counted running on the landing board", 35], gdd: ["Hot, humid summer: beetle season", 15], weight: ["Stable: no slime losses yet", 10], rh: ["Humid: beetles love it", 5], acoustic: ["Normal hum", 5], temp: ["Normal", 5] },
+    look: ["moth", "mites", "robbing"], acts: ["oiltrap"], wrong: ["formic", "apiguard"],
+    metric: h => `${f0(h.shb)} beetles, oil trap ${h.oilTrap ? "in" : "none"}`, ok: h => h.oilTrap,
+    insp: () => "Beetles hiding in the corners, and a few larvae in the pollen frames.",
+    fix: "Install an oil trap between the frames.", why: "Beetle larvae slime honey. Mite treatments don't touch beetles; a mechanical oil trap does."
+  },
+  /* ----- False alarms: real-looking alerts that need NO treatment ----- */
+  curing: {
+    fa: true, alert: "High-humidity alert", sev: 1,
+    sym: h => `Internal humidity hit ${f0(Math.max(86, h.rh + 22))}% overnight.`,
+    read: h => ({ rh: `${f0(Math.max(86, h.rh + 22))}% at 3 am → ${f0(h.rh)}% by 2 pm` }),
+    ev: { rh: ["High at night, normal by day: bees fanning water out of fresh nectar", 25], gdd: ["A warm week during a nectar flow", 25], weight: ["Gaining: nectar is coming in", 20], acoustic: ["Loud night-time fanning, normal pitch", 10], temp: ["Brood steady at 94°F", 10], cv: ["Busy forager traffic", 5] },
+    look: ["vent", "chalk", "drift"], acts: ["monitor"], trap: ["syrup", "apiguard", "formic", "fondant"],
+    insp: () => "Lots of glistening uncapped nectar. The inner cover is dry.",
+    why: "Bees evaporate nectar into honey at night, which raises humidity for a few hours. In a warm week that's healthy and needs nothing."
+  },
+  probe: {
+    fa: true, alert: "Brood-temperature drop alert", sev: 2,
+    sym: () => "Brood probe B dropped to 87.9°F.",
+    read: h => ({ temp: `probe B 87.9°F, probe A ${f1(h.temp)}°F` }),
+    ev: { temp: ["Only ONE probe dropped; the other still reads 94°F, so the brood nest just shifted", 30], acoustic: ["Content ~250 Hz hum", 20], cv: ["Normal traffic with pollen coming in: larvae are being fed", 20], weight: ["Normal for the season", 10], gdd: ["Mild weather: no cold snap", 10], rh: ["Normal", 5] },
+    look: ["queenless", "chill", "deadout"], acts: ["monitor"], trap: ["requeen", "fondant", "syrup"],
+    insp: () => "Healthy brood one frame over from the probe. The queen moved the brood nest.",
+    why: "Queens shift the brood nest. One probe reading cooler while the other stays at 94°F is a probe-position issue, not a sick colony."
+  },
+  orientation: {
+    fa: true, alert: "Entrance-cloud alert", sev: 1,
+    sym: () => "The camera saw a sudden cloud of bees in front of the hive at 2 pm.",
+    read: () => ({ cv: "2 pm spike: ~140 bees hovering FACING the hive, back inside in 15 min" }),
+    ev: { cv: ["Bees hovering facing the hive, then going back in: young bees learning where home is", 30], weight: ["No sudden drop: no bees left", 25], acoustic: ["No 480 Hz piping (not a swarm)", 20], gdd: ["A warm, sunny afternoon: classic orientation weather", 10], temp: ["Brood steady", 5], rh: ["Normal", 3] },
+    look: ["swarm", "robbing", "pesticide"], acts: ["monitor"], trap: ["split", "reducer", "super"],
+    insp: () => "A calm colony with lots of young bees and no queen cells.",
+    why: "Young bees take orientation flights on warm afternoons. It looks dramatic on camera, but it's a sign of a healthy, growing colony."
+  }
+};
+/* Ground truth for each real case (hidden from the player; used to open and fade cases) */
+const TRUTH = {
+  starve: h => isCold(S.wx) && h.stores < 20,
+  vent: h => isCold(S.wx) && !h.vent,
+  mites: h => h.mites > 3,
+  swarm: h => h.swarmPrep,
+  congestion: h => h.congestion > 70 && !h.swarmPrep && S.week >= 10 && S.week <= 34,
+  queenless: h => h.queen.state === "queenless",
+  dronelaying: h => h.queen.state === "droneLaying",
+  robbing: h => h.robbedWeek >= S.week - 1,
+  shb: h => h.shb > 25
+};
+const SENSOR_CASES = ["queenless", "dronelaying", "starve", "vent", "swarm", "robbing", "congestion"];
+const alertOf = c => { const a = CASES[c.key].alert; return typeof a === "function" ? a(c) : a; };
+const caseActs = c => CASES[c.key].acts;
+function primaryAct(c, h) { const C = CASES[c.key]; return c.key === "mites" ? bestMiteTx(h) : C.primary ? C.primary(h) : C.acts[0]; }
+function actName(a) { return ACTIONS[a] ? `${ACTIONS[a].icon} ${ACTIONS[a].name}` : { vent: "💧 Open quilt vent", oiltrap: "🛢️ SHB oil trap", requeen: "👑 Requeen (VSH Lab)", checker: "♟️ Checkerboard frames", monitor: "📝 Log & monitor" }[a] || a; }
+
+/* ---------- Case lifecycle ---------- */
+function caseById(id) { return S.cases.find(c => c.id === +id); }
+function openCases(h) { return S.cases.filter(c => c.h === h.id && c.stage !== "closed"); }
+function hasOpenCase(h, key) { return S.cases.some(c => c.h === h.id && c.key === key && c.stage !== "closed"); }
+function openCase(h, key, extra = {}, init = false) {
+  const C = CASES[key];
+  const c = Object.assign({ id: S.caseSeq++, h: h.id, key, w: S.week, stage: "alert", sym: "", before: null, tries: 0, actW: null, result: null, late: false }, extra);
+  c.sym = C.sym(h, c);
+  S.cases.push(c);
+  // Patterns the player has mastered get auto-triaged: the game stops making them prove it again
+  if (!init && (S.mastered[key] || 0) >= 3 && levelOf("diagnose") === "ind") {
+    c.auto = true;
+    if (C.fa) closeCase(c, "auto"); else c.stage = "act";
+  }
+  const closed = S.cases.filter(x => x.stage === "closed");
+  if (closed.length > 120) S.cases = S.cases.filter(x => x.stage !== "closed" || closed.indexOf(x) >= closed.length - 120);
+  return c;
+}
+function closeCase(c, result) { c.stage = "closed"; c.result = result; c.closedW = S.week; }
+
+/* Runs after each simulated week: opens alerts from the sensors, fades, and grades neglect */
+function precisionWeekly(events = [], init = false) {
+  if (!S.cases) S.cases = [];
+  const prevQuiet = S.quietPrec; S.quietPrec = true;
+  const w = S.week, cold = isCold(S.wx);
+  S.cases.forEach(c => {
+    if (c.stage === "closed") return;
+    const h = S.hives[c.h], C = CASES[c.key];
+    if (!h.alive) { closeCase(c, "dead"); return; }
+    if (c.key === "swarm" && h.swarmedWeek >= c.w && c.stage !== "verify") { closeCase(c, "missed"); skillAdd("timing", 0, `${h.short} swarmed before you acted on the 480 Hz alert`, h); return; }
+    if (c.stage === "verify") { if (w - c.actW >= 4) { closeCase(c, "unverified"); skillAdd("verify", 0, `You never checked whether the fix worked on ${h.short}`, h); } return; }
+    if (C.fa) { if (w - c.w >= 2) closeCase(c, "expired"); return; }
+    if (!TRUTH[c.key](h)) { closeCase(c, "faded"); return; }
+    if (!c.late && w - c.w >= 3) { c.late = true; skillAdd("timing", 0, `The ${alertOf(c).toLowerCase()} on ${h.short} has waited ${w - c.w} weeks`, h); }
+  });
+  const fresh = [];
+  S.hives.forEach(h => {
+    if (!h.alive) return;
+    SENSOR_CASES.forEach(k => { if (TRUTH[k](h) && !hasOpenCase(h, k) && !(k === "congestion" && hasOpenCase(h, "swarm"))) fresh.push(openCase(h, k, {}, init)); });
+    if (TRUTH.shb(h) && !hasOpenCase(h, "shb") && chance(0.6)) fresh.push(openCase(h, "shb", {}, init));
+    if (!hasOpenCase(h, "mites")) {
+      if (init && h.wash && h.wash.v > 3) { const c = openCase(h, "mites", { src: "wash", dxBy: "wash" }, true); c.stage = "act"; }
+      else if (!init && !cold && hasBrood(h) && h.mites > 3 && chance(clamp((h.mites - 3) / 3 + 0.15, 0, 0.85))) fresh.push(openCase(h, "mites", { src: "cv" }));
+    }
+  });
+  // False alarms: the sensors are noisy, so not every alert is a problem
+  if (!init && w >= 6 && chance(0.3)) {
+    const st = stageAt(S.gdd, w), pool = [];
+    S.hives.forEach(h => {
+      if (!h.alive || openCases(h).length || cold) return;
+      if (st.flow > 0.3) pool.push([h, "curing"]);
+      if (hasBrood(h)) pool.push([h, "probe"]);
+      if (w >= 12 && w <= 40) pool.push([h, "orientation"]);
+    });
+    if (pool.length) { const [h, k] = pool[Math.min(pool.length - 1, Math.floor(rnd(0, pool.length)))]; fresh.push(openCase(h, k)); }
+  }
+  if (!init) {
+    fresh.forEach(c => { const h = S.hives[c.h]; events.push({ h, k: "warn", t: c.auto ? (c.stage === "closed" ? `📝 ${h.name}: ${alertOf(c).toLowerCase()} auto-dismissed. You've mastered this false-alarm pattern.` : `🧭 ${h.name}: ${alertOf(c).toLowerCase()}, auto-triaged as ${LOOK[c.key][0].toLowerCase()} (pattern mastered). Choose an action.`) : `🚨 ${h.name}: ${alertOf(c)}. ${c.sym} Diagnose it on the case board.` }); });
+    if (w % 4 === 0 && w >= 12 && w <= 44) {
+      const live = S.hives.filter(h => h.alive);
+      if (live.length) { const n = live.filter(h => h.wash && w - h.wash.w <= 8).length; skillAdd("monitor", n / live.length, `${n}/${live.length} colonies have a mite wash from the last 8 weeks`); }
+    }
+    if (S.sync < 80 && !S.syncLow) { S.syncLow = true; skillAdd("monitor", 0, "Sensor correlation fell below 80%. Force a cloud sync."); }
+  }
+  S.quietPrec = prevQuiet;
+}
+
+/* ---------- Grading hooks called by every intervention ---------- */
+function precisionOnAction(h, a, risk) {
+  if (!S.cases || !h.alive) return;
+  const A = ACTIONS[a];
+  const riskTxt = r => r ? r.msg.split(". ")[0].replace(/\.$/, "") : "";
+  let handled = false;
+  openCases(h).filter(c => c.stage === "alert" || c.stage === "act").forEach(c => {
+    const C = CASES[c.key];
+    if (!C.fa && caseActs(c).includes(a)) {
+      handled = true;
+      if (c.stage === "alert") skillAdd("diagnose", 0, `Acted on ${h.short} before diagnosing the alert`, h);
+      else skillAdd("target", 1, `${actName(a)} fixes the diagnosed cause on ${h.short}`, h);
+      const lag = S.week - c.w, hard = risk && !risk.soft;
+      skillAdd("timing", hard ? 0 : risk ? 0.5 : lag <= 1 ? 1 : 0.6, hard ? `Wrong conditions: ${riskTxt(risk)}` : risk ? `${actName(a)} works poorly this week` : lag <= 1 ? "Acted within a week of the alert" : `Acted ${lag} weeks after the alert`, h);
+      c.before = C.metric(h); c.stage = "verify"; c.actW = S.week; c.act = a;
+    } else if ((C.wrong || []).includes(a) || (C.fa && (C.trap || []).includes(a))) {
+      handled = true;
+      skillAdd("target", 0, C.fa ? `${actName(a)} on ${h.short}, but that alert has no problem behind it` : `${actName(a)} doesn't fix ${LOOK[c.key][0].toLowerCase()}`, h);
+    }
+  });
+  if (handled) return;
+  if (A && A.kind === "treat") {
+    const mk = miteKnown(h);
+    if (a === "oav" && !hasBrood(h) && mk.src !== "wash") skillAdd("target", 0.5, "Broodless OAV is cheap insurance, but a fall wash would show whether it's needed", h);
+    else if (mk.src !== "wash") skillAdd("target", 0, `Treated ${h.short} with no recent mite wash: a blanket treatment`, h);
+    else if (a === "norroa" && mk.v >= 1) skillAdd("target", 1, `Biocontrol where the wash found mites (${f1(mk.v)}%)`, h);
+    else if (mk.v <= 3) skillAdd("target", a === "norroa" ? 0.5 : 0.2, `Treated ${h.short} below the 3% threshold (wash ${f1(mk.v)}%)`, h);
+    else skillAdd("target", 1, `Treated on data: wash ${f1(mk.v)}%`, h);
+    if (risk) skillAdd("timing", risk.soft ? 0.5 : 0, risk.soft ? `${actName(a)} works poorly this week` : `Wrong conditions: ${riskTxt(risk)}`, h);
+  } else if (a === "syrup" || a === "fondant") {
+    if (h.stores >= cfgOf(h).cap * 0.9) skillAdd("target", 0, `Fed ${h.short} although the scale shows ${f0(h.stores)} lb`, h);
+    else if ((S.week >= 30 || isCold(S.wx)) && h.stores < 65) skillAdd("target", 1, `Fed ${h.short} because the scale shows ${f0(h.stores)} lb (target 65)`, h);
+    if (risk && !risk.soft) skillAdd("timing", 0, `Wrong conditions: ${riskTxt(risk)}`, h);
+  }
+}
+function precisionOnWash(h, age) {
+  skillAdd("monitor", age >= 6 ? 1 : age >= 2 ? 0.7 : 0.3, age >= 6 ? `Fresh mite data for ${h.short}` : age >= 2 ? `Washed ${h.short} again after ${age} weeks` : `Re-washed ${h.short} within 2 weeks; each wash is an opening`, h);
+  const v = h.wash.v, c = S.cases.find(x => x.h === h.id && x.key === "mites" && x.stage !== "closed");
+  if (c) {
+    if (c.stage === "alert") {
+      if (v > 3) { c.stage = "act"; c.dxBy = "wash"; skillAdd("diagnose", 1, `Confirmed the camera alert on ${h.short} with a wash (${f1(v)}%)`, h); }
+      else { closeCase(c, "cleared"); skillAdd("diagnose", 1, `Measured before treating: ${h.short} is only ${f1(v)}%`, h); }
+    } else if (c.stage === "verify" && S.week > c.actW) verifyCase(c.id, true);
+  } else if (v > 3) {
+    const nc = openCase(h, "mites", { src: "wash", dxBy: "wash" }); nc.stage = "act";
+    skillAdd("diagnose", 1, `Found ${h.short}'s mite problem by measuring (${f1(v)}%)`, h);
+    coachSay(`${h.name}: ${f1(v)} percent. That's above the 3 percent threshold, so it's on your case board, diagnosed by measurement. Now choose a treatment that suits this week's weather.`);
+  }
+}
+
+/* ---------- What the player is allowed to see (replaces the omniscient issue list) ---------- */
+function visibleIssues(h) {
+  const w = S.week, cold = isCold(S.wx), out = [];
+  if (!h.alive) return [{ sev: 3, key: "dead", label: "Dead colony", why: h.cause || "Lost", act: null }];
+  (S.cases || []).filter(c => c.h === h.id && c.stage !== "closed").forEach(c => {
+    const C = CASES[c.key];
+    if (c.stage === "alert") out.push({ sev: C.sev, key: c.key, case: c.id, label: alertOf(c), why: c.sym, act: { case: c.id, op: "dx", label: "🔎 Diagnose" } });
+    else if (c.stage === "act") out.push(C.fa ? { sev: 1, key: c.key, case: c.id, label: `False alarm: ${LOOK[c.key][0]}`, why: "No treatment needed. Log it and keep watching.", act: { case: c.id, op: "monitor", label: "📝 Log & monitor" } }
+      : { sev: C.sev, key: c.key, case: c.id, label: `Diagnosed: ${LOOK[c.key][0]}${c.auto ? " (auto)" : ""}`, why: C.fix, act: { case: c.id, op: "act", label: levelOf("target") === "guided" ? actName(primaryAct(c, h)) : "🎯 Choose action" } });
+    else if (c.stage === "verify" && w > c.actW) out.push({ sev: 1, key: "verify", case: c.id, label: `Verify: ${LOOK[c.key][0]}`, why: `You acted in Week ${c.actW}. Check that the data moved.`, act: { case: c.id, op: "verify", label: "✔ Verify" } });
+  });
+  if (!h.mouseGuard && (w >= 36 || w <= 12)) out.push({ sev: w >= 39 || w <= 12 ? 2 : 1, key: "guard", label: "No mouse guard", why: w <= 12 ? "Mice nest in hives all winter. Install a guard now." : "Mice move into hives from late September.", act: { a: "guard", label: "Install guard" } });
+  if (h.queen.state === "failing" && h.knownFailing) out.push({ sev: 1, key: "failing", label: "Failing queen (spotty brood)", why: "Seen at inspection. She will become a drone layer.", act: { tab: "tab-vsh", label: "Requeen" } });
+  if (!cold && w >= 30 && w <= 43 && h.stores < 65) out.push({ sev: 1, key: "stores", label: `Scale: winter stores ${f1(h.stores)}/65 lb`, why: "The scale shows this colony needs 65 lb by winter.", act: { a: "syrup", label: "Feed syrup" } });
+  if (cold && w >= 40 && h.stores < 65 && h.stores >= 20) out.push({ sev: 1, key: "stores", label: `Scale: winter stores ${f1(h.stores)}/65 lb`, why: "Below the winter target.", act: { a: "fondant", label: "Feed fondant" } });
+  const mk = miteKnown(h);
+  if (!cold && w >= 12 && w <= 44 && mk.src !== "wash" && !hasOpenCase(h, "mites")) out.push({ sev: 1, key: "wash", label: "Mite data stale", why: mk.src === "none" ? "No mite wash yet this season." : `Last wash ${washLabel(h.wash.w)}, over 8 weeks ago. Mites are invisible to the sensors until it's too late.`, act: { a: "wash", label: "🧫 Mite wash" } });
+  if (h.superHoney >= 25) out.push({ sev: 1, key: "harvest", label: `Supers ready (${f0(h.superHoney)} lb)`, why: "Harvest before the next flow blends it.", act: { a: "harvest", label: "Harvest" } });
+  if (h.propolis < 45) out.push({ sev: 1, key: "propolis", label: `Propolis envelope ${f0(h.propolis)}%`, why: "Too many openings. Leave it closed.", act: null });
+  if (h.cfg !== h.targetCfg && w >= 26 && w <= 39) out.push({ sev: 1, key: "cfg", label: "Not in Sept target config", why: `Rebuild to ${CONFIGS[h.targetCfg].short} by Week 39.`, act: { tab: "tab-deepdive", sub: "comb", label: "Rebuild" } });
+  out.sort((a, b) => b.sev - a.sev || (ISSUE_PRI[b.key] || 0) - (ISSUE_PRI[a.key] || 0));
+  return out;
+}
+function alertStageOpen(h) { return (S.cases || []).some(c => c.h === h.id && c.stage === "alert"); }
+
+/* ---------- Diagnosis window ---------- */
+let DX = null;
+function seededShuffle(arr, seed) { const r = mulberry32(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function baseReading(h, k) {
+  const st = stageAt(S.gdd, S.week);
+  switch (k) {
+    case "weight": return `${f1(h.weight)} lb (${h.delta >= 0 ? "+" : ""}${f1(h.delta)} this week), stores ≈ ${f0(h.stores)} lb`;
+    case "temp": return `${f1(h.temp)} °F core`;
+    case "acoustic": return h.alive ? `${f0(h.hz)} Hz peak, ${f0(h.db)} dB` : "silent";
+    case "cv": { const cv = cvFor(h); return `in ${cv.inb}/min, out ${cv.out}/min, pollen ${cv.pollen}%`; }
+    case "rh": return `${f0(h.rh)}% RH`;
+    case "gdd": return `${S.wx.icon} high ${f0(S.wx.tmax)}°F, ${st.name}`;
+  }
+}
+function caseReading(h, c, k) {
+  const C = CASES[c.key], extra = C.read ? C.read(h)[k] : null;
+  if (!extra) return baseReading(h, k);
+  return k === "cv" ? `${baseReading(h, k)}; ${extra}` : extra;
+}
+function dxConf(c) {
+  const C = CASES[c.key]; let v = 20;
+  Object.keys(DX.on).forEach(k => { if (DX.on[k]) v += C.ev[k] ? C.ev[k][1] : 3; });
+  if (DX.insp) v += 40;
+  return clamp(v, 5, 99);
+}
+function openDiagnosis(id) {
+  const c = caseById(id); if (!c || c.stage === "closed") return;
+  const h = S.hives[c.h]; if (S.selected !== h.id) selectHive(h.id, true);
+  DX = { id: c.id, on: {}, insp: false, wrong: {}, wrongMsg: null, done: c.stage !== "alert" };
+  const m = modal({ title: c.stage === "alert" ? `🔎 Diagnose: ${esc(h.name)}` : `🎯 Act: ${esc(h.name)}`, body: `<div id="dxBody"></div>`, buttons: [], wide: true, id: "dx", onClose: () => { DX = null; renderAll(); } });
+  DX.m = m;
+  m.el.addEventListener("click", dxClick);
+  renderDx();
+  const lv = levelOf("diagnose");
+  if (c.stage === "alert" && lv !== "ind") coachSay(lv === "guided" ? "An alert tells you what changed, not why. Turn on at least two data streams, starting with the starred one. Then pick the cause that fits all of them." : "Check at least two streams, then choose the cause.");
+}
+function renderDx() {
+  if (!DX) return;
+  const el = $("#dxBody", DX.m.el); if (!el) return;
+  const c = caseById(DX.id), h = S.hives[c.h], C = CASES[c.key], lv = levelOf("diagnose");
+  const best = Object.keys(C.ev).sort((a, b) => C.ev[b][1] - C.ev[a][1])[0];
+  const conf = dxConf(c), showMeaning = lv !== "ind" || DX.done;
+  const stage = c.stage === "alert" ? 2 : 3;
+  let html = methodStrip(stage) + `<div class="card" style="background:#2b0a0a;border-color:#7f1d1d"><b>🚨 ${esc(alertOf(c))}</b> <span class="sub">· raised Week ${c.w}${c.auto ? " · auto-triaged" : ""}</span><div class="mt-1">${esc(c.sym)}</div></div>`;
+  if (c.stage === "alert" || DX.justSolved) {
+    html += `<p class="sub mt-2">${lv === "guided" ? "Tap a data stream to read it. ★ marks the most telling stream. Each stream adds confidence. Then choose the cause that fits ALL the readings." : lv === "hints" ? "Read the streams you need, then name the cause." : "Independent: raw readings only. Argo explains after you answer."}</p>
+      <div class="dxgrid mt-2">${Object.keys(DXS).map(k => {
+        const on = DX.on[k], ev = C.ev[k] || ["Nothing unusual on this stream", 3];
+        return `<button class="dxs ${on ? "on" : ""} ${lv === "guided" && k === best && !on ? "star" : ""}" data-dxs="${k}" ${DX.done ? "disabled" : ""}><b>${DXS[k][0]} ${DXS[k][1]}${lv === "guided" && k === best ? " ★" : ""}</b>${on ? `<div class="mono mt-1">${esc(caseReading(h, c, k))}</div>${showMeaning ? `<div class="sub mt-1">→ ${esc(ev[0])}</div>` : ""}` : `<div class="sub mt-1">Tap to read</div>`}</button>`;
+      }).join("")}</div>
+      <div class="flex flex-wrap gap-2 items-center mt-2"><button class="btn sm" data-dxi="1" ${DX.insp || DX.done ? "disabled" : ""}>🖐️ Open the hive and look${c.key === "mites" ? " (mite wash)" : ""}</button><span class="sub">${DX.insp ? "👁 " + esc(C.insp(h)) : isCold(S.wx) ? "⚠ Below 50°F: opening chills the cluster." : "Costs an opening (−4% propolis). Use it only if the sensors can't decide."}</span></div>
+      <div class="mt-2"><div class="flex justify-between text-xs"><span>Evidence confidence</span><b class="mono">${conf}%</b></div><div class="meter"><i style="width:${conf}%;background:${conf >= 70 ? "var(--ok)" : conf >= 45 ? "var(--warn)" : "var(--bad)"}"></i></div></div>`;
+    const opts = seededShuffle([c.key, ...C.look].slice(0, 4), c.id * 131 + 7);
+    html += `<p class="font-bold mt-3">What is causing this alert?</p><div class="grid gap-2 mt-1 md:grid-cols-2">${opts.map(k => `<button class="choice ${DX.wrong[k] ? "bad" : DX.done && k === c.key ? "good" : ""}" data-dxo="${k}" ${DX.done || DX.wrong[k] ? "disabled" : ""}>${DX.wrong[k] ? "✖ " : DX.done && k === c.key ? "✔ " : ""}${esc(LOOK[k][0])}</button>`).join("")}</div>`;
+    if (DX.wrongMsg && !DX.done) html += `<div class="prio mt-2" style="border-color:var(--bad)"><span class="ic">✖</span><span class="tx">${esc(DX.wrongMsg)}</span></div>`;
+  }
+  if (DX.done) {
+    if (DX.justSolved) { const d = diagnose(h); html += `<div class="card mt-3" style="background:#052e16;border-color:#166534"><b>✅ ${esc(LOOK[c.key][0])}</b><p class="mt-1">${esc(C.why)}</p><p class="sub mt-1">🧠 Argo's sensor-fusion verdict for comparison: <b>${esc(d.v)}</b>. ${esc(d.ruled)}</p></div>`; }
+    else html += `<p class="mt-2"><b>Diagnosis:</b> ${esc(LOOK[c.key][0])}${c.dxBy === "wash" ? " (measured by mite wash)" : ""}. <span class="sub">${esc(C.why)}</span></p>`;
+    if (C.fa) html += `<div class="flex flex-wrap gap-2 mt-3 items-center"><button class="btn go" data-dxm="1">📝 Log & monitor: leave it closed</button><span class="sub">The precision move for a false alarm is to do nothing.</span></div>`;
+    else {
+      const tl = levelOf("target"), tm = levelOf("timing"), prim = primaryAct(c, h);
+      const acts = seededShuffle([...caseActs(c), ...C.wrong], c.id * 17 + 3);
+      html += `<p class="font-bold mt-3">🎯 Choose the targeted action</p>
+        <p class="sub">${tl === "guided" ? "★ marks the action that fits this cause and this week's conditions." : "Pick the action that fixes this cause on this colony only."}${tm === "ind" ? " Weather lights are hidden: check the Weather tab yourself." : ""}</p>
+        <div class="grid gap-2 mt-2 md:grid-cols-3">${acts.map(a => {
+          const r = ACTIONS[a] ? actionRisk(h, a) : null, light = !r ? ["🟢", "OK now"] : r.block ? ["⛔", "Not possible"] : r.soft ? ["🟡", "Works poorly"] : ["🔴", "Harmful now"];
+          return `<button class="choice ${tl === "guided" && a === prim ? "active" : ""}" data-dxa="${a}" ${r && r.block ? "disabled" : ""}><b>${actName(a)}${tl === "guided" && a === prim ? " ★" : ""}</b>${ACTIONS[a] && ACTIONS[a].cost ? ` <span class="mono sub">${money(ACTIONS[a].cost)}</span>` : ""}${tm !== "ind" && ACTIONS[a] ? `<div class="sub mt-1">${light[0]} ${light[1]}${tm === "guided" && r ? `: ${esc(r.msg.split(". ")[0])}` : ""}</div>` : ""}</button>`;
+        }).join("")}</div>
+        <div class="flex justify-end mt-2"><button class="btn" data-dxl="1">Decide later</button></div>`;
+    }
+  }
+  el.innerHTML = html;
+}
+function dxClick(e) {
+  const b = e.target.closest("[data-dxs],[data-dxi],[data-dxo],[data-dxa],[data-dxm],[data-dxl]"); if (!b || !DX) return;
+  const c = caseById(DX.id), h = S.hives[c.h], C = CASES[c.key], d = b.dataset;
+  if (d.dxs) { DX.on[d.dxs] = !DX.on[d.dxs]; sfx("click"); if (DX.on[d.dxs] && levelOf("diagnose") === "guided") { const ev = C.ev[d.dxs] || ["Nothing unusual on this stream."]; coachSay(`${DXS[d.dxs][1]}: ${caseReading(h, c, d.dxs)}. ${ev[0]}.`, { silent: !S.settings.autoNarrate }); } renderDx(); return; }
+  if (d.dxi) {
+    const conf = dxConf(c), cold = isCold(S.wx);
+    doInspectionOpening(h, "dx", true);
+    if (!cold && h.openings <= 3) skillAdd("minimal", conf >= 70 ? 0.2 : 1, conf >= 70 ? `Opened ${h.short} although the sensors already proved the cause (${conf}%)` : `Opened ${h.short} only because the sensors couldn't decide (${conf}%)`, h);
+    if (c.key === "mites") recordWash(h);
+    DX.insp = true; sfx("click"); coachSay(C.insp(h)); renderDx(); return;
+  }
+  if (d.dxo) {
+    if (d.dxo === c.key) {
+      const nOn = Object.values(DX.on).filter(Boolean).length + (DX.insp ? 1 : 0);
+      const score = c.tries === 0 ? (nOn >= 2 ? 1 : 0.6) : c.tries === 1 ? 0.4 : 0.2;
+      skillAdd("diagnose", score, score === 1 ? `Correct on ${h.short}, backed by ${nOn} sources` : score === 0.6 ? `Right on ${h.short}, but only ${nOn} source checked. Confirm with two.` : `Diagnosed ${h.short} after ${c.tries + 1} tries`, h);
+      if (c.tries === 0 && nOn >= 2) S.mastered[c.key] = (S.mastered[c.key] || 0) + 1;
+      c.dxScore = score; c.stage = "act"; c.dxW = S.week;
+      DX.done = true; DX.justSolved = true; sfx("ok");
+      coachSay(`Correct: ${LOOK[c.key][0]}. ${C.why} ${C.fa ? "This was a false alarm, so the right move is to log it and leave the hive closed." : "Now choose the action."}`);
+    } else {
+      c.tries++; DX.wrong[d.dxo] = true; DX.wrongMsg = `Not ${LOOK[d.dxo][0].toLowerCase()}. ${LOOK[d.dxo][1]} Compare that with the readings.`; sfx("err");
+      coachSay(DX.wrongMsg);
+    }
+    saveSoon(); renderDx(); return;
+  }
+  if (d.dxm) { DX.m.close(); monitorCase(c.id); return; }
+  if (d.dxl) { DX.m.close(); return; }
+  if (d.dxa) { const a = d.dxa; DX.m.close(); runCaseAct(h, a); }
+}
+function runCaseAct(h, a) {
+  if (a === "vent") { toggleVent(h, true); return; }
+  if (a === "oiltrap") { if (!h.oilTrap) toggleOilTrap(h); else toast("The oil trap is already in.", "info"); return; }
+  if (a === "checker") { checkerboard(h); return; }
+  if (a === "requeen") {
+    if (!isUnlocked("tab-vsh")) { S.unlocked["tab-vsh"] = true; renderTabs(); }
+    selectHive(h.id, true); showTab("tab-vsh", { silent: true });
+    coachSay(`${h.name} needs a new queen. Use the Requeen panel: a lab queen if you have one, or buy a mated queen.`); return;
+  }
+  guardedAction(h, a);
+}
+function monitorCase(id) {
+  const c = caseById(id); if (!c || c.stage === "closed") return;
+  const h = S.hives[c.h], C = CASES[c.key];
+  if (C.fa && c.stage === "act") { closeCase(c, "monitor"); skillAdd("minimal", 1, `Left ${h.short} closed: a false alarm needs no treatment`, h); coachSay(`Logged. ${h.name} stays closed. Knowing when NOT to act is half of precision beekeeping.`); }
+  else if (c.stage === "alert") {
+    if (C.fa) { closeCase(c, "dismissed"); skillAdd("diagnose", 0.5, `Dismissed the alert on ${h.short} without checking the streams`, h); coachSay("Dismissed. It happened to be harmless this time, but check two streams before you dismiss an alert."); }
+    else { skillAdd("diagnose", 0, `Tried to dismiss a real problem on ${h.short}`, h); coachSay("Careful. The streams don't support a false alarm here. Open Diagnose and look at the evidence."); }
+  } else coachSay("This is a real problem. Logging alone won't fix it. Choose an action.");
+  saveSoon(); renderAll();
+}
+function verifyCase(id, washed = false) {
+  const c = caseById(id); if (!c || c.stage !== "verify") return;
+  const h = S.hives[c.h], C = CASES[c.key];
+  if (S.week <= c.actW) { toast("Give it a week, then verify.", "info"); coachSay("Verification needs time for the colony to respond. Press Next Week, then check whether the data moved."); return; }
+  if (c.key === "mites" && !washed) {
+    if (isCold(S.wx)) { recordWash(h); h.wash.sticky = true; }
+    else { if (S.cash >= 1) S.cash -= 1; doInspectionOpening(h, "sample", true); recordWash(h); }
+  }
+  const ok = C.ok(h, c), after = C.metric(h);
+  skillAdd("verify", 1, `Checked ${h.short} ${S.week - c.actW} week${S.week - c.actW > 1 ? "s" : ""} after acting`, h);
+  if (ok) closeCase(c, "resolved"); else { c.stage = "act"; c.reopened = (c.reopened || 0) + 1; c.tries = 0; }
+  sfx(ok ? "lesson" : "warn");
+  modal({
+    title: `✔️ Verify: ${esc(h.name)}`,
+    body: methodStrip(4) + `<p><b>${esc(LOOK[c.key][0])}</b> · you used ${esc(actName(c.act || ""))} in Week ${c.actW}.</p>
+      <div class="grid gap-2 mt-2" style="grid-template-columns:1fr auto 1fr;align-items:center"><div class="kpi"><div class="lab">Before</div><div class="val" style="font-size:.95rem">${esc(c.before || "—")}</div></div><div style="font-size:1.4rem">→</div><div class="kpi" style="border-color:${ok ? "var(--ok)" : "var(--bad)"}"><div class="lab">Now${c.key === "mites" && h.wash && h.wash.sticky ? " (sticky-board count)" : ""}</div><div class="val" style="font-size:.95rem">${esc(after)}</div></div></div>
+      <p class="mt-3">${ok ? "✅ <b>The data moved. Case closed.</b> That is the whole precision loop: monitor, alert, diagnose, act, verify." : "❌ <b>The data didn't move enough.</b> That's exactly why we verify. The case is back in the Act column. Try another targeted action."}</p>`,
+    buttons: [{ label: "🔊 Explain", cls: "btn", close: false, onClick: () => { coachSay(ok ? `Verified. ${h.name} went from ${c.before} to ${after}. Case closed.` : `${h.name} is still at ${after}. The first fix wasn't enough, so the case goes back to the Act column.`); return true; } }, { label: "Done", cls: "btn go" }]
+  });
+  coachSay(ok ? `Verified: ${h.name} went from ${c.before} to ${after}. Case closed.` : `Not fixed yet: ${h.name} is at ${after}. Back to the Act column.`, { silent: !S.settings.autoNarrate });
+  saveSoon(); renderAll();
+}
+function caseOp(id, op) {
+  const c = caseById(id); if (!c) return;
+  if (op === "dx" || op === "act") openDiagnosis(id);
+  else if (op === "verify") verifyCase(id);
+  else if (op === "monitor") monitorCase(id);
+}
+
+/* ---------- Apiary panels: case board + "Argo learns you" ---------- */
+const RESULT_ICON = { resolved: "✅", cleared: "✅", monitor: "📝", dismissed: "📝", expired: "⌛", auto: "🤖", faded: "〰️", missed: "❌", unverified: "❔", dead: "☠" };
+function renderCaseBoard() {
+  const el = $("#caseBoard"); if (!el) return;
+  const open = S.cases.filter(c => c.stage !== "closed");
+  const cols = [
+    ["a", "🚨 Alert", "Diagnose", open.filter(c => c.stage === "alert")],
+    ["d", "🧭 Diagnosed", "Act", open.filter(c => c.stage === "act")],
+    ["v", "⏳ Acted", "Verify", open.filter(c => c.stage === "verify")],
+    ["c", "✅ Closed", "", S.cases.filter(c => c.stage === "closed").slice(-5).reverse()]
+  ];
+  const item = (c, cls) => {
+    const h = S.hives[c.h], C = CASES[c.key];
+    let btn = "";
+    if (c.stage === "alert") btn = `<button class="btn sm go" data-cop="${c.id}:dx">🔎 Diagnose</button>`;
+    else if (c.stage === "act") btn = C.fa ? `<button class="btn sm go" data-cop="${c.id}:monitor">📝 Log</button>` : `<button class="btn sm go" data-cop="${c.id}:act">🎯 Act</button>`;
+    else if (c.stage === "verify") btn = S.week > c.actW ? `<button class="btn sm go" data-cop="${c.id}:verify">✔ Verify</button>` : `<span class="sub">verify next week</span>`;
+    const txt = c.stage === "alert" ? alertOf(c) : c.stage === "closed" ? `${RESULT_ICON[c.result] || ""} ${LOOK[c.key][0]} · ${c.result}` : LOOK[c.key][0];
+    return `<div class="citem ${cls}"><div class="flex justify-between gap-1"><b>${esc(h.short)}</b><span class="mono sub">W${c.w}</span></div><div class="sub">${esc(txt)}</div>${btn}</div>`;
+  };
+  el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><h3 style="margin:0">🧭 Precision Case Board</h3><button class="btn sm" data-act="saycases">🔊 Read alerts</button></div>
+    ${methodStrip(-1)}
+    <div class="cboard">${cols.map(([cls, t, next, list]) => `<div class="ccol"><h5>${t}${next ? ` <span style="color:var(--honey2)">→ ${next}</span>` : ""} <span class="mono">${list.length}</span></h5>${list.length ? list.slice(0, 6).map(c => item(c, cls)).join("") + (list.length > 6 ? `<div class="sub">+${list.length - 6} more</div>` : "") : `<div class="sub">${cls === "a" ? "No alerts. The sensors are watching." : cls === "c" ? "Nothing closed yet." : "Empty."}</div>`}</div>`).join("")}</div>`;
+}
+function renderPrecisionPanel() {
+  const el = $("#precisionPanel"); if (!el) return;
+  const pi = precisionIndex();
+  el.innerHTML = `<div class="flex items-center gap-3"><div class="pibig">${pi == null ? "—" : Math.round(pi)}</div><div><h3 style="margin:0">🎯 Your Precision Skills</h3><div class="sub">${T("precision", "Precision Index")}: Argo grades six habits and fades its help as you master each one.</div></div></div>
+    <div class="mt-2">${Object.keys(SKILLS).map(k => { const p = skillPct(k), lv = levelOf(k); return `<div class="skrow" title="${esc(SKILLS[k][2])}"><span>${SKILLS[k][0]} ${SKILLS[k][1]}</span><div class="meter"><i style="width:${p == null ? 0 : Math.round(p * 100)}%"></i></div><span class="mono sub">${p == null ? "—" : Math.round(p * 100) + "%"}</span><span class="pill ${LVL[lv][1]}" title="${esc(LVL[lv][2])}">${LVL[lv][0]}</span></div>`; }).join("")}</div>
+    <div class="prio mt-2"><span class="ic">🐝</span><span class="tx"><b>Argo's read on you:</b> ${esc(coachRead())}</span><button class="btn sm" data-act="coachread" aria-label="Read aloud">🔊</button></div>`;
+}
+function speakCases() {
+  const open = S.cases.filter(c => c.stage !== "closed");
+  if (!open.length) { coachSay("No open alerts. The sensors are watching. Keep your mite washes fresh."); return; }
+  const a = open.filter(c => c.stage === "alert"), d = open.filter(c => c.stage === "act"), v = open.filter(c => c.stage === "verify" && S.week > c.actW);
+  let s = `${a.length} alert${a.length === 1 ? "" : "s"} to diagnose, ${d.length} diagnosed and waiting for action, ${v.length} ready to verify.`;
+  if (a.length) s += ` First alert: ${S.hives[a[0].h].name}, ${alertOf(a[0])}.`;
+  coachSay(s);
 }
 </script>
 <script>
@@ -2502,10 +3188,10 @@ function drawYard(dt) {
       ctx.fillStyle = "#e2e8f0"; ctx.font = "600 10px JetBrains Mono"; ctx.textAlign = "center"; ctx.fillText(`${f0(h.temp)}°F`, x, y + rad + 10); ctx.textAlign = "left";
     }
     if (view === "risk") {
-      const mc = h.mites > 6 ? "#ef4444" : h.mites > 3 ? "#f59e0b" : "#22c55e";
+      const mk = miteKnown(h), mc = mk.src !== "wash" ? "#64748b" : mk.v > 6 ? "#ef4444" : mk.v > 3 ? "#f59e0b" : "#22c55e";
       ctx.lineWidth = 5; ctx.strokeStyle = h.alive ? mc : "#475569"; ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "rgba(167,139,250,.85)"; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (h.vsh / 100)); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#e2e8f0"; ctx.font = "600 10px JetBrains Mono"; ctx.textAlign = "center"; ctx.fillText(h.alive ? `${f1(h.mites)}% · VSH ${h.vsh}` : "dead", x, y + 36); ctx.textAlign = "left";
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "600 10px JetBrains Mono"; ctx.textAlign = "center"; ctx.fillText(h.alive ? `${mk.v == null ? "—" : f1(mk.v) + "%"}${mk.src === "stale" ? "?" : ""} · VSH ${h.vsh}` : "dead", x, y + 36); ctx.textAlign = "left";
     }
     if (view !== "risk") {
       ctx.fillStyle = h.alive ? "#e9d5a7" : "#475569"; rr(ctx, x - 13, y - 11, 26, 22, 3); ctx.fill();
@@ -2513,13 +3199,13 @@ function drawYard(dt) {
       if (h.supers) for (let s = 0; s < h.supers; s++) { ctx.fillStyle = "#fcd34d"; ctx.fillRect(x - 12, y - 19 - s * 5, 24, 4); }
       ctx.lineWidth = 3; ctx.strokeStyle = sevColor(sev); rr(ctx, x - 15, y - 13, 30, 26, 4); ctx.stroke();
     }
-    if (h.swarmPrep) { ctx.strokeStyle = `rgba(239,68,68,${0.5 + 0.5 * Math.sin(YARD.t * 8)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 26 + Math.sin(YARD.t * 8) * 3, 0, Math.PI * 2); ctx.stroke(); }
+    if (h.alive && alertStageOpen(h)) { ctx.strokeStyle = `rgba(245,158,11,${0.5 + 0.5 * Math.sin(YARD.t * 6)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 26 + Math.sin(YARD.t * 8) * 3, 0, Math.PI * 2); ctx.stroke(); }
     if (i === S.selected) { ctx.strokeStyle = "#ffd45c"; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(x, y, 30, YARD.t, YARD.t + Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
     ctx.fillStyle = "#f8fafc"; ctx.font = "700 10px Inter"; ctx.textAlign = "center"; ctx.fillText(String(i + 1).padStart(2, "0"), x, y - (view === "risk" ? -4 : 22 + h.supers * 5)); ctx.textAlign = "left";
   });
   if (YARD.hover != null) {
-    const h = S.hives[YARD.hover], p = YARD.pos[YARD.hover], x = p.x * W, y = p.y * H, iss = hiveIssues(h);
-    const txt = [h.name, h.alive ? `${f1(h.weight)} lb · mites ${f1(h.mites)}%` : "Dead", iss[0] ? iss[0].label : "Healthy"];
+    const h = S.hives[YARD.hover], p = YARD.pos[YARD.hover], x = p.x * W, y = p.y * H, iss = visibleIssues(h), mk = miteKnown(h);
+    const txt = [h.name, h.alive ? `${f1(h.weight)} lb · last wash ${mk.v == null ? "—" : f1(mk.v) + "%"}${mk.src === "stale" ? " (stale)" : ""}` : "Dead", iss[0] ? iss[0].label : "No alerts"];
     ctx.font = "600 11px Inter"; const tw = Math.max(...txt.map(t => ctx.measureText(t).width)) + 16;
     const bx = clamp(x + 20, 4, W - tw - 4), by = clamp(y - 30, 4, H - 56);
     ctx.fillStyle = "rgba(15,23,42,.95)"; rr(ctx, bx, by, tw, 52, 6); ctx.fill(); ctx.strokeStyle = "#f5b301"; ctx.lineWidth = 1; ctx.stroke();
@@ -2863,9 +3549,10 @@ function loop(ts) {
 function openGuide(section = "start") {
   const sections = {
     start: ["🚀 Quick start", `<ol style="padding-left:1.1rem;line-height:1.8">
-      <li><b>Read the "Start here" banner</b> on the Apiary tab. It's always your most important job.</li>
-      <li><b>Tap the Fix button</b>. In Training mode, the coach stops you before a harmful action and explains why.</li>
-      <li><b>Press Next Week ⏭</b>. A recap explains what happened and what to do next.</li>
+      <li><b>Read the "Start here" banner</b> on the Apiary tab. It's always your most important job, and it names the precision step.</li>
+      <li><b>Work alerts on the 🧭 Case Board</b>: 🔎 Diagnose (read two or more data streams, pick the cause), 🎯 Act (the targeted fix), then ✔ Verify a week later.</li>
+      <li><b>Keep mite data fresh.</b> Sensors can't see mites: take a 🧫 mite wash on each colony about every 6 weeks from spring to fall. Treat only above 3%.</li>
+      <li><b>Press Next Week ⏭</b>. A recap explains what happened, grades your precision habits and names one habit to focus on.</li>
       <li><b>Finish lessons</b> (🎓 Guided tour) to unlock the next station. The coach panel shows your learning path.</li>
       <li><b>Goal:</b> by Week 52, every colony should have ≥65 lb of stores, mites ≤3.0%, good VSH genetics, a mouse guard and an open vent.</li></ol>
       <p class="mt-2">🎙️ <b>Talk to the coach:</b> tap <b>Talk</b> (or press <span class="kbd">V</span>) and ask "what should I do?" — or type in the Ask box.</p>
@@ -2879,6 +3566,16 @@ function openGuide(section = "start") {
       <tr><td>Aug</td><td>2,450+</td><td><b>SLF honeydew</b>: harvest separately, remove supers, finish treatments.</td></tr>
       <tr><td>Sep</td><td>2,750+</td><td>Goldenrod = winter food. <b>Week 39</b>: target config + mouse guards. 65 lb stores.</td></tr>
       <tr><td>Oct–Dec</td><td>—</td><td>Fondant only, vents open. <b>December: OAV</b> in the broodless window.</td></tr></table>`],
+    method: ["🎯 Precision method", `${methodStrip(-1)}<table class="tbl"><tr><th>Step</th><th>What you do</th></tr>${METHOD.map(m => `<tr><td>${m[0]} <b>${m[1]}</b></td><td>${esc(m[2])}</td></tr>`).join("")}</table>
+      <h4 class="font-bold mt-3">🧠 The game learns how you play</h4><p class="sub">Every choice is graded against six habits. Each habit has a support level that changes as you improve or slip: <b>Guided</b> (★ hints, every reading explained), <b>Hints</b> (readings explained, no answers marked) and <b>Independent</b> (raw data, no coach checks for that habit). After you diagnose a pattern correctly 3 times with two or more streams, and diagnosis is Independent, Argo auto-triages that pattern for you.</p>
+      <table class="tbl mt-2"><tr><th>Habit</th><th>Earns credit</th><th>Loses credit</th></tr>
+      <tr><td>📡 Monitor</td><td>Mite wash every ~6 weeks in season; re-syncing sensors</td><td>Stale mite data; washing the same colony twice in 2 weeks</td></tr>
+      <tr><td>🔎 Diagnose</td><td>Right cause on the first try, backed by 2+ data streams; confirming by measurement</td><td>Guessing from one stream; acting before diagnosing; dismissing a real alert</td></tr>
+      <tr><td>🎯 Target</td><td>The action that fixes the diagnosed cause; treating above the 3% threshold</td><td>Blanket treatments with no wash; treating below threshold; treating a false alarm</td></tr>
+      <tr><td>⏱️ Timing</td><td>Acting within a week of an alert, in suitable weather</td><td>Formic above 84°F, syrup in the cold; alerts left for 3+ weeks; a swarm you didn't stop</td></tr>
+      <tr><td>🤲 Minimal disturbance</td><td>Opening only when the sensors can't decide; leaving false alarms closed</td><td>Opening below 50°F, more than 3 times a week, or when the data already proved the cause</td></tr>
+      <tr><td>✔️ Verify</td><td>Checking a week after every fix</td><td>Never checking (cases close unverified after 4 weeks)</td></tr></table>
+      <p class="sub mt-2">Your <b>Precision Index</b> is the average of the six habits, weighted toward your recent choices. Final rank = 60% expected winter survival + 40% Precision Index.</p>`],
     rules: ["⚖️ Treatment & safety rules", `<table class="tbl"><tr><th>Action</th><th>Rule</th><th>If you break it</th></tr>
       <tr><td>🧪 Formic Pro</td><td>T_max ≤ 84°F. OK with supers.</td><td>Flash-vapor: queen & brood die.</td></tr>
       <tr><td>🧴 Apiguard</td><td>60–105°F, <b>no supers on</b>.</td><td>Honey tainted / no effect.</td></tr>
@@ -2900,6 +3597,9 @@ function openGuide(section = "start") {
       <tr><td>"Go to weather" · "Open the honey house"</td><td>Navigation</td></tr>
       <tr><td>"Tour" · "Teach me this screen"</td><td>Guided tour of the current screen</td></tr>
       <tr><td>"Next week" · "Auto sim" · "Pause"</td><td>Time controls</td></tr>
+      <tr><td>"Diagnose hive 7" · "Any alerts?" · "Verify"</td><td>Opens the diagnosis window, reads the case board, or verifies a fix</td></tr>
+      <tr><td>"Take a mite wash on hive 4" · "Install a reducer"</td><td>Sampling and robbing control</td></tr>
+      <tr><td>"Log and monitor" · "Precision score"</td><td>Closes a false alarm, or hear Argo's read on your habits</td></tr>
       <tr><td>"Note: saw the queen, solid brood"</td><td>Saves a voice field note and cross-checks it against the sensors</td></tr>
       <tr><td>"Repeat" · "Stop"</td><td>Repeat or silence the coach</td></tr></table>`],
     settings: ["⚙️ Settings", settingsHTML()]
@@ -2941,7 +3641,7 @@ function showBriefing() {
 }
 function renderBrief(m) {
   const el = $("#briefBody", m.el);
-  const dots = `<div class="flex gap-1 mb-3">${[0, 1, 2].map(i => `<i style="flex:1;height:5px;border-radius:3px;background:${i <= brief.step ? "var(--honey)" : "#24324f"}"></i>`).join("")}</div>`;
+  const dots = `<div class="flex gap-1 mb-3">${[0, 1, 2, 3].map(i => `<i style="flex:1;height:5px;border-radius:3px;background:${i <= brief.step ? "var(--honey)" : "#24324f"}"></i>`).join("")}</div>`;
   if (brief.step === 0) {
     el.innerHTML = dots + `<div class="grid gap-4 md:grid-cols-5"><div class="md:col-span-3">
       <p class="text-lg font-bold">Welcome, beekeeper. It's January 1st.</p>
@@ -2951,23 +3651,33 @@ function renderBrief(m) {
       <div class="md:col-span-2 card" style="background:var(--panel2)"><b>🗣️ Voice coach</b><p class="sub mt-1">Argo can speak lessons and tips aloud, and you can talk back with the 🎙️ Talk button.</p>
         <button class="tog ${S.settings.voice ? "on" : ""} mt-2 w-full" id="bVoice"><span class="sw"></span><span>Spoken coaching ${Voice.ok ? "" : "(not supported here)"}</span></button>
         <button class="btn mt-2 w-full" id="bTest">🔊 Hear Coach Argo</button></div></div>
-      <div class="flex justify-end mt-4"><button class="btn go" id="bNext">Next: choose your winter setup ▶</button></div>`;
+      <div class="flex justify-end mt-4"><button class="btn go" id="bNext">Next: how precision beekeeping works ▶</button></div>`;
     $("#bVoice", el).onclick = e => { setVoice(!S.settings.voice); e.currentTarget.classList.toggle("on", S.settings.voice); };
     $("#bTest", el).onclick = () => { audio(); const was = S.settings.voice; S.settings.voice = true; speak("Hi! I'm Coach Argo. I'll guide you through your first year of precision beekeeping. Tap Next when you're ready."); S.settings.voice = was; };
-    $("#bNext", el).onclick = () => { audio(); brief.step = 1; renderBrief(m); coachSay("Choose how your hives will be set up for winter. If you're unsure, pick Double Deep. It's the standard in Maryland."); };
+    $("#bNext", el).onclick = () => { audio(); brief.step = 1; renderBrief(m); coachSay("Precision beekeeping runs on data, not the calendar. It's a loop: monitor, alert, diagnose, act, verify. And while you learn the method, I learn how you work."); };
   } else if (brief.step === 1) {
+    el.innerHTML = dots + `<p class="text-lg font-bold">How precision beekeeping works</p>
+      <p class="mt-1">Calendar beekeeping opens every hive every week and treats everything twice a year. <b>Precision beekeeping runs on data</b>, and this game is built around its five-step loop:</p>
+      ${methodStrip(-1)}
+      <div class="grid gap-2 md:grid-cols-5">${METHOD.map((x, i) => `<div class="card" style="background:var(--panel2);padding:.6rem"><div style="font-size:1.3rem">${x[0]}</div><b>${i + 1}. ${x[1]}</b><div class="sub mt-1">${esc(x[2])}</div></div>`).join("")}</div>
+      <div class="prio mt-3"><span class="ic">🧠</span><span class="tx"><b>The game learns how you play.</b> Argo grades six habits (monitor, diagnose, target, timing, minimal disturbance, verify) and fades its help as you master each one, or steps back in when a habit slips. Your <b>Precision Index</b> counts for 40% of your final rank.</span></div>
+      <div class="prio mt-2"><span class="ic">🧫</span><span class="tx"><b>One thing sensors can't see: mites.</b> You'll measure them with a mite wash. Your last wash was in December.</span></div>
+      <div class="flex justify-between mt-4"><button class="btn" id="bBack">◀ Back</button><button class="btn go" id="bNext">Next: choose your winter setup ▶</button></div>`;
+    $("#bBack", el).onclick = () => { brief.step = 0; renderBrief(m); };
+    $("#bNext", el).onclick = () => { brief.step = 2; renderBrief(m); coachSay("Choose how your hives will be set up for winter. If you're unsure, pick Double Deep. It's the standard in Maryland."); };
+  } else if (brief.step === 2) {
     el.innerHTML = dots + `<p class="font-bold">Choose your September Overwintering Target Configuration</p>
       <p class="sub">The box setup every colony must be in by the <b>Week 39 readiness deadline</b> (late September). Not sure? Pick Double Deep.</p>
       <div class="grid gap-2 mt-3 md:grid-cols-2">${CFG_KEYS.map(k => `<button class="choice ${brief.target === k ? "active" : ""}" data-bcfg="${k}"><b>${CONFIGS[k].name}</b> ${k === "dd10" ? `<span class="pill ok">recommended</span>` : ""}<div class="sub mt-1">${CONFIGS[k].note}</div><div class="mono sub mt-1">${CONFIGS[k].frames} frames · holds ~${CONFIGS[k].cap} lb</div></button>`).join("")}</div>
       <div class="flex justify-between mt-4"><button class="btn" id="bBack">◀ Back</button><button class="btn go" id="bNext">Next: how do you want to play? ▶</button></div>`;
     $$("[data-bcfg]", el).forEach(b => b.onclick = () => { brief.target = b.dataset.bcfg; sfx("click"); renderBrief(m); });
-    $("#bBack", el).onclick = () => { brief.step = 0; renderBrief(m); };
-    $("#bNext", el).onclick = () => { brief.step = 2; renderBrief(m); coachSay("Last step. If this is your first time, choose Training mode and start week by week. I'll give you a short tour first."); };
+    $("#bBack", el).onclick = () => { brief.step = 1; renderBrief(m); };
+    $("#bNext", el).onclick = () => { brief.step = 3; renderBrief(m); coachSay("Last step. If this is your first time, choose Training mode and start week by week. I'll give you a short tour first."); };
   } else {
     el.innerHTML = dots + `<p class="font-bold">How much help do you want?</p>
       <div class="grid gap-2 mt-2 md:grid-cols-2">
-        <button class="choice ${brief.mode === "training" ? "active" : ""}" data-bmode="training"><b>🎓 Training mode</b> <span class="pill ok">new players</span><div class="sub mt-1">Stations unlock one lesson at a time. The coach stops you before harmful mistakes and explains every week.</div></button>
-        <button class="choice ${brief.mode === "expert" ? "active" : ""}" data-bmode="expert"><b>🧑‍🌾 Expert mode</b><div class="sub mt-1">All 8 stations unlocked, no safety checks. Mistakes have real consequences. The coach still answers questions.</div></button></div>
+        <button class="choice ${brief.mode === "training" ? "active" : ""}" data-bmode="training"><b>🎓 Training mode</b> <span class="pill ok">new players</span><div class="sub mt-1">Stations unlock one lesson at a time. Argo starts fully guided and fades its help as your precision habits grow.</div></button>
+        <button class="choice ${brief.mode === "expert" ? "active" : ""}" data-bmode="expert"><b>🧑‍🌾 Expert mode</b><div class="sub mt-1">All 8 stations unlocked, raw data only, no safety checks. Your habits are still graded. The coach still answers questions.</div></button></div>
       <p class="font-bold mt-4">Start the season</p>
       <div class="grid gap-2 mt-2 md:grid-cols-3">
         <button class="choice" data-bstart="manual"><b>⏭ Manual, week by week</b><div class="sub mt-1">Time moves only when you press Next Week. <b>Best for learning.</b></div></button>
@@ -2975,13 +3685,13 @@ function renderBrief(m) {
         <button class="choice" data-bstart="academy"><b>📡 Sensor Academy first</b><div class="sub mt-1">Learn to read the sensors before the season starts.</div></button></div>
       <div class="flex justify-start mt-4"><button class="btn" id="bBack">◀ Back</button></div>`;
     $$("[data-bmode]", el).forEach(b => b.onclick = () => { brief.mode = b.dataset.bmode; sfx("click"); renderBrief(m); });
-    $("#bBack", el).onclick = () => { brief.step = 1; renderBrief(m); };
+    $("#bBack", el).onclick = () => { brief.step = 2; renderBrief(m); };
     $$("[data-bstart]", el).forEach(b => b.onclick = () => startSeason(b.dataset.bstart, m));
   }
 }
 function startSeason(how, m) {
   const keepSettings = S.settings, keepLessons = S.lessons, keepUnlocked = S.unlocked, keepQuiz = S.quiz;
-  if (S.target !== brief.target || S.week !== 1) { newState(brief.target); S.settings = keepSettings; S.lessons = keepLessons || {}; S.unlocked = keepUnlocked || {}; S.quiz = keepQuiz || {}; }
+  if (S.target !== brief.target || S.week !== 1) { const ks = S.skills, km = S.mastered; newState(brief.target); if (ks) { S.skills = ks; S.mastered = km || {}; } S.settings = keepSettings; S.lessons = keepLessons || {}; S.unlocked = keepUnlocked || {}; S.quiz = keepQuiz || {}; }
   S.hives.forEach(h => { h.targetCfg = brief.target; if (h.id % 5 !== 3) h.cfg = brief.target; h.weight = hiveWeight(h); });
   S.target = brief.target; S.mode = brief.mode; S.started = true;
   m.close(); save(); sfx("lesson");
@@ -2995,9 +3705,9 @@ function startSeason(how, m) {
   }
 }
 function resetYear(force) {
-  const doIt = () => { const keep = S.settings, mode = S.mode, lessons = S.lessons, unlocked = S.unlocked; setAuto(false); newState(S.target); S.settings = keep; S.mode = mode; S.lessons = lessons; S.unlocked = unlocked; save(); ui.insp = null; ui.assay = null; renderAll(); renderTabs(); showTab("tab-apiary", { silent: true }); showBriefing(); };
+  const doIt = () => { const keep = S.settings, mode = S.mode, lessons = S.lessons, unlocked = S.unlocked, ks = S.skills, km = S.mastered; setAuto(false); newState(S.target); S.skills = ks; S.mastered = km || {}; S.settings = keep; S.mode = mode; S.lessons = lessons; S.unlocked = unlocked; save(); ui.insp = null; ui.assay = null; renderAll(); renderTabs(); showTab("tab-apiary", { silent: true }); showBriefing(); };
   if (force) { closeAllModals(); doIt(); return; }
-  modal({ title: "↺ Reset the year?", body: `<p>This restarts on January 1 with a fresh fleet of 15 colonies. Your lesson progress and settings are kept; colonies, honey and cash are reset.</p>`, buttons: [{ label: "Cancel", cls: "btn" }, { label: "Reset year", cls: "btn go", onClick: doIt }] });
+  modal({ title: "↺ Reset the year?", body: `<p>This restarts on January 1 with a fresh fleet of 15 colonies. Your lesson progress, settings and precision skill profile are kept (Argo remembers how you work); colonies, honey and cash are reset.</p>`, buttons: [{ label: "Cancel", cls: "btn" }, { label: "Reset year", cls: "btn go", onClick: doIt }] });
 }
 
 /* ---------- 18. Event wiring & boot ---------- */
@@ -3034,7 +3744,7 @@ function wire() {
   $("#btnListen").onclick = () => playHive(S.hives[S.selected]);
   $("#btnAssay").onclick = runAssay;
   $("#btnAllGuards").onclick = equipAllGuards;
-  $("#btnSync").onclick = () => { S.sync = 99; sfx("ok"); toast("Cloud sync complete: all 15 nodes re-correlated (99%).", "ok"); logEvent("☁️ Forced cloud sync — sensor correlation 99%.", "ok"); saveSoon(); renderAll(); };
+  $("#btnSync").onclick = () => { if (S.syncLow) { S.syncLow = false; skillAdd("monitor", 1, "Re-synced the sensors after correlation dropped"); } S.sync = 99; sfx("ok"); toast("Cloud sync complete: all 15 nodes re-correlated (99%).", "ok"); logEvent("☁️ Forced cloud sync — sensor correlation 99%.", "ok"); saveSoon(); renderAll(); };
   $$("#yardViews button").forEach(b => b.onclick = () => { ui.yardView = b.dataset.view; YARD.bees = []; $$("#yardViews button").forEach(x => x.classList.toggle("active", x === b)); renderApiary(); sfx("click"); });
   $$("#hiveFilters button").forEach(b => b.onclick = () => { ui.filter = b.dataset.f; renderApiary(); sfx("click"); });
   $$("#ddSteps .step").forEach(b => b.onclick = () => { setDDSub(b.dataset.sub); sfx("click"); });
@@ -3042,14 +3752,15 @@ function wire() {
   $$("#waveModes button").forEach(b => b.onclick = () => { ui.waveMode = b.dataset.m; renderStream(); sfx("click"); });
 
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-tab],[data-explain],[data-tour],[data-fix],[data-fixissue],[data-open],[data-describe],[data-listen],[data-act],[data-do],[data-harvest],[data-verify],[data-bottle],[data-channel],[data-tone],[data-goto],[data-graft],[data-requeen],[data-buyqueen],[data-say],[data-stream],[data-scen],[data-son],[data-qopt],[data-quiz],[data-hive]");
+    const b = e.target.closest("[data-tab],[data-explain],[data-tour],[data-fix],[data-fixissue],[data-open],[data-describe],[data-listen],[data-act],[data-do],[data-harvest],[data-verify],[data-bottle],[data-channel],[data-tone],[data-goto],[data-graft],[data-requeen],[data-buyqueen],[data-say],[data-stream],[data-scen],[data-son],[data-qopt],[data-quiz],[data-cop],[data-hive]");
     if (!b) return;
     const d = b.dataset, sel = S.hives[S.selected];
     if (d.tab) { showTab(d.tab); sfx("click"); return; }
     if (d.explain) { const t = TABS.find(x => x.id === d.explain); coachSay(`${t.full}. ${t.purpose}`); return; }
     if (d.tour) { startTour(d.tour); return; }
-    if (d.fix != null) { const h = S.hives[+d.fix]; runFix(h, hiveIssues(h)[0]); return; }
-    if (d.fixissue) { runFix(sel, hiveIssues(sel).find(i => i.key === d.fixissue)); return; }
+    if (d.cop) { const [id, op] = d.cop.split(":"); caseOp(+id, op); sfx("click"); return; }
+    if (d.fix != null) { const h = S.hives[+d.fix]; runFix(h, visibleIssues(h)[0]); return; }
+    if (d.fixissue) { runFix(sel, visibleIssues(sel).find(i => i.key === d.fixissue)); return; }
     if (d.open != null) { selectHive(+d.open, true); showTab("tab-deepdive"); return; }
     if (d.describe != null) { coachSay(describeHive(S.hives[+d.describe])); return; }
     if (d.listen != null) { playHive(S.hives[+d.listen]); return; }
@@ -3102,15 +3813,16 @@ function doUiAct(a) {
     case "prio": speakPriorities(); break;
     case "inspect": {
       const r = actionRisk(h, "inspect");
-      const go = () => { doInspectionOpening(h); ui.insp = { hive: h.id, step: 0 }; renderAll(); coachSay("Hive open. Work through the six steps. Tap Look at each one."); };
+      const go = () => { doInspectionOpening(h, "inspect"); ui.insp = { hive: h.id, step: 0 }; renderAll(); coachSay("Hive open. Work through the six steps. Tap Look at each one."); };
       if (r && S.mode === "training" && S.settings.coachChecks) { coachSay("Coach check. " + r.msg); modal({ title: `⚠️ Coach check — open ${h.name}?`, body: `<p>${esc(r.msg)}</p>`, buttons: [{ label: "Open anyway", cls: "btn", onClick: go }, { label: "Cancel — good call", cls: "btn go", onClick: () => coachSay("Good call. Your sensors can watch without disturbing the bees.") }] }); }
       else go();
       break;
     }
     case "look": {
-      if (!ui.insp) return; const f = inspectFinding(h, ui.insp.step); ui.insp.step++; sfx("click");
+      if (!ui.insp) return; if (ui.insp.step === 2) recordWash(h); const f = inspectFinding(h, ui.insp.step); ui.insp.step++; sfx("click");
+      if (ui.insp.step === 3) precisionOnWash(h, 99);
       coachSay(`${INSP_STEPS[ui.insp.step - 1][0]}: ${f[0]}`, { silent: !S.settings.autoNarrate });
-      if (ui.insp.step >= 6) { const iss = hiveIssues(h); coachSay(`Inspection done. ${iss.length ? "Most important finding: " + iss[0].label + ". " + (iss[0].act ? "Suggested fix: " + iss[0].act.label + "." : "") : "This colony is in good shape. Close it up."}`); }
+      if (ui.insp.step >= 6) { const al = (S.cases || []).find(c => c.h === h.id && c.stage === "alert"); coachSay(`Inspection done. ${al ? `You have an open alert on this colony: ${alertOf(al)}. Use what you just saw to diagnose it.` : "Close it up. If something looked wrong, it will show on the case board."}`); }
       renderAll(); break;
     }
     case "toact": ui.insp = null; setDDSub("act"); break;
@@ -3130,13 +3842,16 @@ function doUiAct(a) {
     case "scennone": Object.keys(STREAMS).forEach(k => ui.scenOn[ui.scen][k] = false); renderScenario(); break;
     case "scensay": { const sc = SCENARIOS[ui.scen]; coachSay(`${sc.a} versus ${sc.b}. ${sc.story} Turn on the sensors one by one. The answer is ${sc.truth === "a" ? sc.a : sc.b}. ${sc.act}`); break; }
     case "quizretry": ui.quizPick = null; renderQuiz(); break;
+    case "coachread": { const pi = precisionIndex(); coachSay(`${pi == null ? "" : "Precision Index " + Math.round(pi) + ". "}${coachRead()}`); break; }
+    case "saycases": speakCases(); break;
   }
 }
 function checkerboard(h) {
   if (!h.alive) return;
   if (S.week < 8 || S.week > 16) { coachSay("Checkerboarding only helps in late winter and early spring, Weeks 8 to 16, before swarm preparations begin. Use supers or a split instead."); toast("Checkerboarding works in Weeks 8–16 only.", "warn"); return; }
   if (isCold(S.wx) && S.mode === "training") { coachSay("Wait for a week with highs above 50 degrees. Rearranging frames in the cold chills the cluster."); toast("Too cold to rearrange frames this week.", "warn"); return; }
-  doInspectionOpening(h);
+  precisionOnAction(h, "checker", null);
+  doInspectionOpening(h, "work");
   h.honeyBound = Math.max(0, h.honeyBound - 15); h.congestion = Math.max(0, h.congestion - 12); h.swarmPrep = false; h.checkerWeek = S.week;
   const msg = `${h.name}: frames checkerboarded above the brood nest. Swarm impulse reduced.`; logEvent(msg, "ok", h.id); toast(msg, "ok"); sfx("ok"); saveSoon(); renderAll();
 }
@@ -3144,7 +3859,7 @@ function reconfigure(h) {
   if (!h.alive || h.cfg === h.targetCfg) return;
   if (isCold(S.wx)) { toast("Too cold to rebuild boxes this week — wait for highs above 50°F.", "warn"); coachSay("Rebuilding boxes means opening the hive. Wait for a warm week."); return; }
   if (S.cash < 25) { toast("Not enough cash ($25).", "bad"); return; }
-  S.cash -= 25; doInspectionOpening(h); h.cfg = h.targetCfg; h.stores = Math.min(h.stores, CONFIGS[h.cfg].cap); h.weight = hiveWeight(h);
+  S.cash -= 25; doInspectionOpening(h, "work"); h.cfg = h.targetCfg; h.stores = Math.min(h.stores, CONFIGS[h.cfg].cap); h.weight = hiveWeight(h);
   const msg = `${h.name} rebuilt as ${CONFIGS[h.cfg].name}.`; logEvent(msg, "ok", h.id); toast(msg, "ok"); sfx("ok"); saveSoon(); renderAll();
 }
 function equipAllGuards() {
@@ -3169,6 +3884,10 @@ function boot() {
   S.unlocked = S.unlocked || {}; S.lessons = S.lessons || {}; S.visited = S.visited || {}; S.seenTips = S.seenTips || {}; S.quiz = S.quiz || {}; S.cv = S.cv || { inbound: 0, outbound: 0 };
   S.settings = Object.assign({ fps: 60, mute: false, voice: true, rate: 1, voiceName: "", autoNarrate: true, debrief: true, coachChecks: true }, S.settings || {});
   if (!Voice.ok) S.settings.voice = false;
+  if (!S.skills) S.skills = defaultSkills();
+  S.weekPrec = S.weekPrec || []; S.mastered = S.mastered || {};
+  S.hives.forEach(h => { if (h.wash === undefined) h.wash = { w: -3, v: +h.mites.toFixed(1) }; if (h.reducer === undefined) h.reducer = false; if (h.swarmedWeek === undefined) h.swarmedWeek = -9; });
+  if (!S.cases) { S.cases = []; S.caseSeq = 1; precisionWeekly([], true); }
   ["#yardCanvas", "#combCanvas", "#waveCanvas", "#cvCanvas", "#extractorCanvas", "#assayCanvas"].forEach(s => prepCanvas($(s)));
   renderTabHeads(); wire(); renderTabs();
   ui.tab = "tab-apiary"; $$(".tab").forEach(s => s.classList.toggle("active", s.id === ui.tab));

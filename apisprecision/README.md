@@ -61,6 +61,65 @@ from a coach that talks and listens.
   - "Note: saw the queen, solid brood" — a **voice field note**. It is tagged by keyword NLP and
     cross-checked against the sensors, which teaches the "voice log bias vs. ground truth" lesson in play.
 
+## Round 2: the game teaches the precision method through play
+
+**Request:** "The game must learn about the precision way and teach that method through game play."
+Read two ways, and both are built: (a) the game is built around how precision beekeeping actually
+works, so the player *practises* it rather than reading about it; (b) the game learns about the
+player and adapts its teaching.
+
+**Problem with round 1:** the coach was omniscient. Every card showed the true mite level and the
+true diagnosis with a one-tap fix, so the player only followed instructions. There was nothing to
+practise.
+
+### The precision loop is now the core gameplay: Monitor → Alert → Diagnose → Act → Verify
+- **Monitor.** Sensors can't see Varroa. Mite levels are only known from a **🧫 mite wash** ($1, one
+  opening, warm weeks only). Cards, the yard map, voice reports and the winter projection show the
+  *last wash*, marked stale after 8 weeks. The final audit at Week 52 uses the true counts.
+- **Alert.** Sensor anomalies open **cases** on the new **🧭 Precision Case Board**. An alert states
+  only the symptom ("Internal humidity 88% in a cold week"), never the cause. Nine real causes are
+  modelled (starvation, condensation, Varroa, swarm prep, congestion, queenless, drone layer,
+  robbing, beetles), plus three **false alarms** (nectar curing, a displaced probe, orientation
+  flights) that look like real problems.
+- **Diagnose.** A diagnosis window with the six data streams. Each stream you turn on shows its
+  reading and adds evidence confidence. You can open the hive (costs an opening). You then pick the
+  cause from four look-alikes; a wrong pick explains how that cause would have shown in the data.
+  Argo's fused verdict stays hidden (selected colony, Telemetry, voice, acoustic caption) until you
+  have diagnosed.
+- **Act.** You choose a targeted action from the right fixes plus plausible wrong ones, with weather
+  traffic lights. The new **🚪 entrance reducer** is the robbing fix.
+- **Verify.** One week later a before/after check shows whether the data moved. If it didn't, the
+  case goes back to Act.
+
+### The game learns the player: an adaptive skill model
+Every choice is graded against six habits: 📡 Monitor, 🔎 Diagnose, 🎯 Target, ⏱️ Timing, 🤲 Minimal
+disturbance, ✔️ Verify. The model is a recency-weighted average over the last ~12 graded choices.
+Some examples:
+- Blanket treatment with no wash: Target 0.
+- Treating a false alarm: Target 0.
+- Formic above 84°F: Timing 0.
+- Opening a hive when the sensors had already proved the cause: Minimal 0.2.
+- Never verifying a fix: Verify 0.
+
+Each habit has a support level that **changes as the player does**:
+- **Guided:** ★ marks the best stream and action; every reading is explained.
+- **Hints:** readings explained, nothing marked.
+- **Independent:** raw data only; coach checks are skipped for a mastered Timing habit.
+
+After three clean first-try diagnoses of a pattern, at Independent level, Argo auto-triages that
+pattern. Level-ups and slips are announced by voice. The **Argo's read on you** panel names the
+strongest and weakest habits. Each weekly recap lists the graded choices and one "Coach focus" habit.
+
+The **Precision Index** (average of the habits) is in the header. Final rank = 60% expected winter
+survival + 40% Precision Index. The skill profile carries over into a new year.
+
+Also added:
+- a briefing step and a Field Guide chapter on the method;
+- tour steps for the case board and the skills panel;
+- glossary terms (precision, method, threshold, alert, verify, reducer);
+- voice intents: "diagnose hive 7", "any alerts", "verify", "log and monitor", "take a mite wash on
+  hive 4", "install a reducer", "precision score".
+
 ## Everything from the original spec is kept
 Single file; Tailwind CDN; Chart.js 4.4.1; Inter + JetBrains Mono; 60/30 FPS canvases; Web Audio
 SFX with mute; `localStorage` save; no `alert/confirm/prompt`. The game starts January 1 (Week 1,
@@ -79,5 +138,6 @@ requeening, weather station, GDD tracker, phenology timeline and the overwinteri
 Beekeeper Rank.
 
 ## Balance check (headless, 3 seeds)
-- Hands-off player: 1–4 of 15 colonies survive (mites, queen failure, starvation).
-- Following the coach's priorities each week: 15/15 alive, 86–91% expected winter survival.
+- Hands-off player: 1–3 of 15 colonies survive, Precision Index 0.
+- A player who works every alert through the precision loop and keeps washes fresh: 15/15 alive,
+  82–91% expected winter survival, Precision Index 95–98.
