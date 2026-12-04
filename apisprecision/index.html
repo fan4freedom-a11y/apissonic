@@ -222,6 +222,12 @@
   .flash{animation:flash 1.2s ease 2}
   @keyframes flash{50%{box-shadow:0 0 0 3px var(--honey2)}}
 
+  #toastRoot{pointer-events:none}
+  body.coach-min main{padding-bottom:5.5rem}
+  .synthcard{text-align:left;color:var(--ink);cursor:pointer;transition:border-color .15s}
+  .synthcard:hover{border-color:#4b6aa0!important}
+  .synthcard.sel{border-color:var(--info)!important;box-shadow:0 0 0 1px var(--info)}
+  .chart-flash{animation:flash .9s 2}
   @media (min-width:1200px){
     body:not(.coach-min) main{margin-right:400px;max-width:none}
     #coach:not(.min){max-height:calc(100vh - 140px)}
@@ -232,7 +238,8 @@
     .stat b{font-size:.76rem}
     .hbtn{padding:.38rem .5rem;font-size:.74rem}
     .hide-sm{display:none!important}
-    main{padding:.6rem .5rem 6rem}
+    main{padding:.6rem .5rem 7rem}
+    .hdr{position:static}
     #toastRoot{left:6px;right:6px;bottom:auto;top:8px;flex-direction:column;max-width:none}
     #coach{right:6px;left:6px;bottom:6px;width:auto;max-height:60vh}
     #coach.min{left:auto}
@@ -338,7 +345,7 @@
       </div>
       <div class="card mt-3">
         <h3>🧩 Individual vs. Combined <span class="term" data-term="fusion">Sensor Synthesis</span> Matrix</h3>
-        <p class="sub mb-2">Each card says what ONE sensor can tell you — and what it can't. The verdict below shows what becomes certain when the streams are read together.</p>
+        <p class="sub mb-2">Tap a sensor card to read its stream on its own. Each card says what ONE sensor can tell you, and what it can't. The verdict below shows what becomes certain when the streams are read together.</p>
         <div id="synthMatrix" class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
         <div id="synthVerdict" class="mt-3"></div>
       </div>
@@ -2102,6 +2109,16 @@ function renderTelemetryCharts(h) {
   $("#tNote").textContent = !h.alive ? "Tracks ambient: no bees heating." : hasBrood(h) ? "Locked near 94°F — brood is being reared." : isCold(S.wx) ? "Winter cluster core: cooler and moving. Normal." : "No brood right now.";
   $("#fNote").textContent = describeSound(h);
 }
+/* Selecting one sensor stream on the Telemetry tab: read it alone, see its chart, learn its blind spot */
+function readSynthStream(k) {
+  const h = S.hives[S.selected]; ui.synthSel = k; sfx("click");
+  const st = STREAMS[k], chart = { weight: "chWeight", temp: "chTemp", acoustic: "chFft" }[k];
+  const reading = k === "weight" ? `${f1(h.weight)} pounds, ${h.delta >= 0 ? "up" : "down"} ${f1(Math.abs(h.delta))} this week` : k === "temp" ? `${f1(h.temp)} degrees` : k === "acoustic" ? describeSound(h) : k === "cv" ? (() => { const cv = cvFor(h); return `${cv.inb} bees per minute in, ${cv.out} out, ${cv.pollen} percent carrying pollen`; })() : k === "rh" ? `${f0(h.rh)} percent humidity` : `${f0(S.gdd)} growing degree days, ${stageAt(S.gdd, S.week).name}`;
+  coachSay(`${st.name} on ${h.name}: ${reading}. ${st.reveals} Blind spot: ${st.blind}`, { html: `<b style="color:var(--honey2)">${st.icon} ${esc(st.name)}</b> · ${esc(h.short)}<br>${esc(reading)}<br><span class="sub">✔ ${esc(st.reveals)}</span><br><span class="sub" style="color:#fca5a5">✖ ${esc(st.blind)}</span>` });
+  renderSynth(h);
+  if (chart) { const c = $("#" + chart), box = c && c.closest(".card"); if (box) { box.scrollIntoView({ block: "center", behavior: "smooth" }); box.classList.remove("chart-flash"); void box.offsetWidth; box.classList.add("chart-flash"); } }
+  else if (k === "cv") { const b = $("#synthMatrix [data-synth=cv]"); if (b) b.insertAdjacentHTML("beforeend", `<div class="mt-1"><span class="btn sm" data-goto="tab-cv">📷 Open the CV Scanner ▸</span></div>`); }
+}
 function renderSynth(h) {
   const st = stageAt(S.gdd, S.week), cv = cvFor(h);
   const cards = [
@@ -2112,7 +2129,8 @@ function renderSynth(h) {
     ["💧", "RH / dew point", `${f0(h.rh)} % RH`, h.rh > 85 ? "Condensation risk!" : "Moisture balance", "High RH is normal in summer, deadly in winter."],
     ["⛅", "GDD & voice log", `${f0(S.gdd)} GDD · ${st.name}${h.notes[0] ? ` · “${h.notes[0].text.slice(0, 28)}…”` : ""}`, "Bloom & treatment limits", "Weather ≠ what bees collect; notes carry bias."]
   ];
-  $("#synthMatrix").innerHTML = cards.map(c => `<div class="card" style="padding:.6rem;background:var(--panel2)"><div class="flex justify-between"><b>${c[0]} ${c[1]}</b></div><div class="mono mt-1" style="font-size:.82rem">${esc(c[2])}</div><div class="sub mt-1">✔ Tells you: ${esc(c[3])}</div><div class="sub" style="color:#fca5a5">✖ Blind spot: ${esc(c[4])}</div></div>`).join("");
+  const keys = ["weight", "temp", "acoustic", "cv", "rh", "gdd"];
+  $("#synthMatrix").innerHTML = cards.map((c, i) => `<button class="card synthcard ${ui.synthSel === keys[i] ? "sel" : ""}" data-synth="${keys[i]}" style="padding:.6rem;background:var(--panel2)"><div class="flex justify-between"><b>${c[0]} ${c[1]}</b><span class="sub">tap to read ▸</span></div><div class="mono mt-1" style="font-size:.82rem">${esc(c[2])}</div><div class="sub mt-1">✔ Tells you: ${esc(c[3])}</div><div class="sub" style="color:#fca5a5">✖ Blind spot: ${esc(c[4])}</div></button>`).join("");
   const d = diagnose(h);
   const openAlert = (S.cases || []).find(c => c.h === h.id && c.stage === "alert");
   if (openAlert) { $("#synthVerdict").innerHTML = `<div class="card" style="border-color:var(--warn)">${methodStrip(2)}<b>🔒 Combined verdict hidden: open alert "${esc(alertOf(openAlert))}"</b><p class="sub mt-1">Read the six streams above and decide for yourself what's wrong. That's the skill this game trains. Argo shows its verdict after you diagnose.</p><button class="btn go mt-2" data-cop="${openAlert.id}:dx">🔎 Diagnose this alert</button></div>`; return; }
@@ -2856,8 +2874,9 @@ function renderDx() {
     html += `<p class="sub mt-2">${lv === "guided" ? "Tap a data stream to read it. ★ marks the most telling stream. Each stream adds confidence. Then choose the cause that fits ALL the readings." : lv === "hints" ? "Read the streams you need, then name the cause." : "Independent: raw readings only. Argo explains after you answer."}</p>
       <div class="dxgrid mt-2">${Object.keys(DXS).map(k => {
         const on = DX.on[k], ev = C.ev[k] || ["Nothing unusual on this stream", 3];
-        return `<button class="dxs ${on ? "on" : ""} ${lv === "guided" && k === best && !on ? "star" : ""}" data-dxs="${k}" ${DX.done ? "disabled" : ""}><b>${DXS[k][0]} ${DXS[k][1]}${lv === "guided" && k === best ? " ★" : ""}</b>${on ? `<div class="mono mt-1">${esc(caseReading(h, c, k))}</div>${showMeaning ? `<div class="sub mt-1">→ ${esc(ev[0])}</div>` : ""}` : `<div class="sub mt-1">Tap to read</div>`}</button>`;
+        return `<button class="dxs ${on ? "on" : ""} ${lv === "guided" && k === best && !on ? "star" : ""}" data-dxs="${k}"><b>${DXS[k][0]} ${DXS[k][1]}${lv === "guided" && k === best ? " ★" : ""}</b>${on ? `<div class="mono mt-1">${esc(caseReading(h, c, k))}</div>${showMeaning ? `<div class="sub mt-1">→ ${esc(ev[0])}</div>` : ""}` : `<div class="sub mt-1">Tap to read</div>`}</button>`;
       }).join("")}</div>
+      ${DX.done ? `<p class="sub mt-1">You can keep reading the streams to see how each one fits the answer.</p>` : ""}
       <div class="flex flex-wrap gap-2 items-center mt-2"><button class="btn sm" data-dxi="1" ${DX.insp || DX.done ? "disabled" : ""}>🖐️ Open the hive and look${c.key === "mites" ? " (mite wash)" : ""}</button><span class="sub">${DX.insp ? "👁 " + esc(C.insp(h)) : isCold(S.wx) ? "⚠ Below 50°F: opening chills the cluster." : "Costs an opening (−4% propolis). Use it only if the sensors can't decide."}</span></div>
       <div class="mt-2"><div class="flex justify-between text-xs"><span>Evidence confidence</span><b class="mono">${conf}%</b></div><div class="meter"><i style="width:${conf}%;background:${conf >= 70 ? "var(--ok)" : conf >= 45 ? "var(--warn)" : "var(--bad)"}"></i></div></div>`;
     const opts = seededShuffle([c.key, ...C.look].slice(0, 4), c.id * 131 + 7);
@@ -3766,12 +3785,13 @@ function wire() {
   $$("#waveModes button").forEach(b => b.onclick = () => { ui.waveMode = b.dataset.m; renderStream(); sfx("click"); });
 
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-tab],[data-explain],[data-tour],[data-fix],[data-fixissue],[data-open],[data-describe],[data-listen],[data-act],[data-do],[data-harvest],[data-verify],[data-bottle],[data-channel],[data-tone],[data-goto],[data-graft],[data-requeen],[data-buyqueen],[data-say],[data-stream],[data-scen],[data-son],[data-qopt],[data-quiz],[data-cop],[data-hive]");
+    const b = e.target.closest("[data-tab],[data-explain],[data-tour],[data-fix],[data-fixissue],[data-open],[data-describe],[data-listen],[data-act],[data-do],[data-harvest],[data-verify],[data-bottle],[data-channel],[data-tone],[data-goto],[data-graft],[data-requeen],[data-buyqueen],[data-say],[data-stream],[data-scen],[data-son],[data-qopt],[data-quiz],[data-cop],[data-synth],[data-hive]");
     if (!b) return;
     const d = b.dataset, sel = S.hives[S.selected];
     if (d.tab) { showTab(d.tab); sfx("click"); return; }
     if (d.explain) { const t = TABS.find(x => x.id === d.explain); coachSay(`${t.full}. ${t.purpose}`); return; }
     if (d.tour) { startTour(d.tour); return; }
+    if (d.synth) { readSynthStream(d.synth); return; }
     if (d.cop) { const [id, op] = d.cop.split(":"); caseOp(+id, op); sfx("click"); return; }
     if (d.fix != null) { const h = S.hives[+d.fix]; runFix(h, visibleIssues(h)[0]); return; }
     if (d.fixissue) { runFix(sel, visibleIssues(sel).find(i => i.key === d.fixissue)); return; }
